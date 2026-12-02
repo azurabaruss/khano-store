@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\DuitkuService;
+use Endroid\QrCode\Builder\Builder;
+use Endroid\QrCode\Writer\SvgWriter;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -36,8 +39,20 @@ class OrderController extends Controller
         return $stars * $rate;
     }
 
-    // POST /api/orders — buat pesanan baru
-    public function store(Request $request)
+    // Ubah qrString dari Duitku jadi gambar QR (data URI SVG, tanpa simpan file)
+    private function qrDataUri(?string $qr): ?string
+    {
+        if (! $qr) {
+            return null;
+        }
+
+        return (new Builder(writer: new SvgWriter(), data: $qr, size: 300, margin: 8))
+            ->build()
+            ->getDataUri();
+    }
+
+    // POST /api/orders — buat pesanan baru + minta QRIS ke Duitku
+    public function store(Request $request, DuitkuService $duitku)
     {
         $data = $request->validate([
             'stars'    => ['required', 'integer', 'min:50', 'max:100000'],
@@ -58,13 +73,25 @@ class OrderController extends Controller
             'expires_at' => now()->addMinutes(15),
         ]);
 
-        // TODO (langkah Duitku): minta QRIS ke Duitku di sini, simpan payment_reference & qr_string
+        // Minta transaksi QRIS ke Duitku
+        try {
+            $res = $duitku->createQris($order);
+            $order->update([
+                'payment_reference' => $res['reference'] ?? null,
+                'qr_string'         => $res['qrString'] ?? null,
+            ]);
+        } catch (\Throwable $e) {
+            report($e); // dicatat ke storage/logs/laravel.log
+            $order->update(['status' => 'failed']);
+
+            return response()->json(['message' => 'Gagal membuat pembayaran, coba lagi.'], 502);
+        }
 
         return response()->json([
             'invoice'   => $order->invoice,
             'status'    => $order->status,
             'amount'    => $order->amount,
-            'qrImage'   => null,
+            'qrImage'   => $this->qrDataUri($order->qr_string),
             'expiresAt' => $order->expires_at->getTimestampMs(),
         ], 201);
     }
