@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendStarsJob;
 use App\Models\Order;
 use App\Services\DuitkuService;
 use Illuminate\Http\Request;
@@ -13,9 +14,9 @@ class DuitkuWebhookController extends Controller
     public function __invoke(Request $request, DuitkuService $duitku)
     {
         $data = $request->all();
-        Log::info('Duitku callback', $data); // catat semua callback, berguna untuk debugging
+        Log::info('Duitku callback', $data);
 
-        // 1. Pastikan benar-benar dari Duitku (bukan orang iseng)
+        // 1. Pastikan benar-benar dari Duitku
         if (! $duitku->validCallback($data)) {
             return response('Invalid signature', 403);
         }
@@ -26,12 +27,12 @@ class DuitkuWebhookController extends Controller
             return response('Order not found', 404);
         }
 
-        // 3. Nominal harus sama persis dengan yang kita tagihkan
+        // 3. Nominal harus sama persis
         if ((int) round((float) ($data['amount'] ?? 0)) !== $order->amount) {
             return response('Amount mismatch', 422);
         }
 
-        // 4. Idempotent: callback yang sama bisa dikirim berkali-kali, jangan diproses ulang
+        // 4. Idempotent: jangan proses ulang callback yang sama
         if (! in_array($order->status, ['pending', 'expired'])) {
             return response('OK');
         }
@@ -43,7 +44,8 @@ class DuitkuWebhookController extends Controller
                 'paid_at'           => now(),
                 'payment_reference' => $data['reference'] ?? $order->payment_reference,
             ]);
-            // TODO (tahap Fragment): kirim Stars ke $order->username di sini
+
+            SendStarsJob::dispatch($order); // kirim Stars di belakang layar
         } else {
             $order->update(['status' => 'failed']);
         }

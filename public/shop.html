@@ -10,6 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 <!-- Telegram Mini App SDK: aman dimuat di browser biasa, aktif hanya saat dibuka dari Telegram -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- Library kecil untuk menggambar QR dari qrString Duitku -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 :root{
   --primary:#00658f;      /* tombol utama */
@@ -317,7 +319,11 @@ main{min-height:60vh}
 .step .c{width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .step .c svg{width:11px;height:11px;stroke-width:3}
 .step .c.soft{background:var(--green-bg);color:var(--green)}
-.step .c.wait{background:var(--bg-3);color:var(--primary)}
+.step .c.pend{background:var(--bg-3);color:var(--primary)}
+.step .c.fail{background:#fee2e2;color:var(--red)}
+.step .c.idle{background:#fff;border:2px solid var(--line-2)}
+.spin{width:10px;height:10px;border:2px solid var(--primary);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .step b{display:block;font-size:10px;color:var(--ink)}
 .step span{font-size:10px}
 .step a{font-size:10px;font-weight:600}
@@ -690,13 +696,13 @@ const API = {
   },
   async checkStatus(invoice) {
     if (CONFIG.demoMode) return { status: "paid", txHash: null };
-    const r = await fetch(CONFIG.apiBase + "/orders/" + encodeURIComponent(invoice));
+    const r = await fetch(CONFIG.apiBase + "/orders/" + encodeURIComponent(invoice), { headers: { "Accept": "application/json" } });
     if (!r.ok) throw new Error("Gagal cek status");
     return r.json(); // { status: "pending" | "paid" | "delivered" | "expired" | "failed", txHash }
   },
   async cancel(invoice) {
     if (CONFIG.demoMode) return { ok: true };
-    await fetch(CONFIG.apiBase + "/orders/" + encodeURIComponent(invoice) + "/cancel", { method: "POST" });
+    await fetch(CONFIG.apiBase + "/orders/" + encodeURIComponent(invoice) + "/cancel", { method: "POST", headers: { "Accept": "application/json" } });
   },
 };
 
@@ -959,6 +965,8 @@ pages.success = () => {
   const when = d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) + ", " +
                d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(/\./g, ":") + " WIB";
   const delivered = o.status === "delivered";
+  const failed = o.status === "failed";
+  const realHash = o.txHash && !String(o.txHash).startsWith("FAKE");
   return `
 <div class="wrap page">
   <div class="crumb"><a href="#/">Home</a><span>›</span><a href="#/katalog">Buy Stars</a><span>›</span><span>Guest Checkout</span><span>›</span><span class="cur">@${esc(o.username)}</span></div>
@@ -966,13 +974,13 @@ pages.success = () => {
   <div class="card ok-head mt16">
     <div class="between">
       <div class="row" style="gap:14px;align-items:flex-start"><span class="ok-ic">${ic("check")}</span><div>
-        <h2>Pembayaran Berhasil</h2><p>${delivered ? "Stars sudah terkirim ke akun tujuan." : "Stars sedang dikirim ke akun Anda via Fragment Telegram."}</p></div></div>
+        <h2>Pembayaran Berhasil</h2><p>${delivered ? "Stars sudah terkirim ke akun tujuan." : failed ? "Pengiriman Stars gagal. Admin akan memproses ulang atau mengembalikan dana Anda." : "Stars sedang dikirim ke akun Anda via Fragment Telegram."}</p></div></div>
       <div class="ok-badge"><b>${ic("star")}${fmt(o.stars)} Stars</b>• ${rp(o.amount)}</div>
     </div>
     <div class="steps">
       <div class="step"><span class="c">${ic("check")}</span><div><b>1. Pembayaran Diterima</b><span>QRIS terverifikasi otomatis</span></div></div>
-      <div class="step"><span class="c ${delivered ? "" : "wait"}">${delivered ? ic("check") : ic("rotate")}</span><div><b>2. Fragment Relay</b><span>${delivered ? "Transaksi TON terkirim" : "Sedang diproses"}</span></div></div>
-      <div class="step"><span class="c ${delivered ? "" : "soft"}">${ic("check")}</span><div><b>3. Masuk ke Akun</b><a href="https://t.me/${esc(o.username)}" target="_blank" rel="noopener">@${esc(o.username)}</a></div></div>
+      <div class="step">${delivered ? `<span class="c">${ic("check")}</span>` : failed ? `<span class="c fail">${ic("x")}</span>` : `<span class="c pend"><span class="spin"></span></span>`}<div><b>2. Fragment Relay</b><span>${delivered ? "Transaksi TON terkirim" : failed ? "Gagal, hubungi admin" : "Sedang diproses"}</span></div></div>
+      <div class="step">${delivered ? `<span class="c">${ic("check")}</span>` : `<span class="c idle"></span>`}<div><b>3. Masuk ke Akun</b><a href="https://t.me/${esc(o.username)}" target="_blank" rel="noopener">@${esc(o.username)}</a></div></div>
     </div>
   </div>
 
@@ -987,7 +995,7 @@ pages.success = () => {
           <div><small>Akun Telegram Penerima</small><b class="blue">@${esc(o.username)}</b></div>
           <div><small>Metode Pembayaran</small><b>${esc(m.name)} Instan</b></div>
           <div><small>Biaya Layanan</small><b class="green">${m.fee ? rp(m.fee) : "Rp 0 (Gratis)"}</b></div>
-          <div><small>Status Pengiriman</small><b><span class="dot" style="${delivered ? "" : "background:var(--gold)"}"></span>${delivered ? "Terkirim" : "Diproses"}</b></div>
+          <div><small>Status Pengiriman</small><b><span class="dot" style="${delivered ? "" : failed ? "background:var(--red)" : "background:var(--gold)"}"></span>${delivered ? "Terkirim" : failed ? "Gagal" : "Diproses"}</b></div>
         </div>
         <div class="sub">
           <div class="kv"><span>Subtotal ${fmt(o.stars)} Telegram Stars</span><span>${rp(o.amount - m.fee)}</span></div>
@@ -995,7 +1003,7 @@ pages.success = () => {
           <div class="grand"><b>Total Pembayaran</b><strong>${rp(o.amount)}</strong></div>
         </div>
         <div class="hash"><span>Hash: ${o.txHash ? esc(o.txHash.slice(0, 22)) + "…" : "akan tampil setelah terkirim"}</span>
-          ${o.txHash ? `<a href="https://tonviewer.com/transaction/${esc(o.txHash)}" target="_blank" rel="noopener">Verifikasi di TON Explorer ${ic("ext")}</a>` : ""}</div>
+          ${realHash ? `<a href="https://tonviewer.com/transaction/${esc(o.txHash)}" target="_blank" rel="noopener">Verifikasi di TON Explorer ${ic("ext")}</a>` : ""}</div>
       </div>
       <div class="warn"><span class="ic">${ic("bell")}</span><div>
         <h4>Pemberitahuan Khusus Pembeli Mode Tamu</h4>
@@ -1155,6 +1163,12 @@ pages.kontak = () => legalWrap("kontak", "Kontak", `
 /* =====================================================================
    HELPERS
    ===================================================================== */
+// Ubah qrString dari Duitku menjadi gambar QR (data URL)
+function qrToImage(str) {
+  if (!str || typeof qrcode !== "function") return null;
+  try { const q = qrcode(0, "M"); q.addData(str); q.make(); return q.createDataURL(6, 8); }
+  catch { return null; }
+}
 function maskWA(w) {
   const s = String(w || "").replace(/[\s-]/g, "");
   return s.length > 8 ? s.slice(0, 4) + "-xxxx-" + s.slice(-4) : s;
@@ -1169,6 +1183,26 @@ function markField(fieldEl, ok) { fieldEl.classList.toggle("bad", !ok); return o
 /* =====================================================================
    PAGE BINDINGS
    ===================================================================== */
+/* Halaman sukses: cek status pengiriman Stars tiap 4 detik sampai selesai */
+function bindSuccessPolling() {
+  const o = S.order;
+  if (!o || CONFIG.demoMode || ["delivered", "failed"].includes(o.status)) return;
+  clearInterval(bindSuccessPolling._t);
+  bindSuccessPolling._t = setInterval(async () => {
+    if (route() !== "success") return clearInterval(bindSuccessPolling._t);
+    try {
+      const st = await API.checkStatus(o.invoice);
+      if (st.status !== S.order.status) {
+        S.order.status = st.status;
+        S.order.txHash = st.txHash || null;
+        save();
+        if (["delivered", "failed"].includes(st.status)) clearInterval(bindSuccessPolling._t);
+        render();
+      }
+    } catch {}
+  }, 4000);
+}
+
 const bind = {
   home() {
     $("#heroForm").addEventListener("submit", e => {
@@ -1234,7 +1268,7 @@ const bind = {
       const amount = priceFor(S.stars) + m.fee;
       try {
         const res = await API.createOrder({ stars: S.stars, username: u, whatsapp: w, email: S.email, note: S.note, method: S.method, amount });
-        S.order = { ...res, stars: S.stars, username: u, wa: w, method: S.method, amount: res.amount ?? amount };
+        S.order = { ...res, qrImage: res.qrImage || qrToImage(res.qrString), stars: S.stars, username: u, wa: w, method: S.method, amount: res.amount ?? amount };
         save(); location.hash = "#/pay";
       } catch (err) {
         toast(err.message || "Gagal membuat pesanan, coba lagi.");
@@ -1263,14 +1297,14 @@ const bind = {
     clearInterval(bind._p);
     if (!CONFIG.demoMode) bind._p = setInterval(async () => {
       if (route() !== "pay") return clearInterval(bind._p);
-      try { const st = await API.checkStatus(o.invoice); if (["paid", "delivered"].includes(st.status)) { clearInterval(bind._p); goPaid(st); } } catch {}
+      try { const st = await API.checkStatus(o.invoice); if (["paid", "sending", "delivered"].includes(st.status)) { clearInterval(bind._p); goPaid(st); } } catch {}
     }, 5000);
 
     $("#checkPay").addEventListener("click", async () => {
       const b = $("#checkPay"); b.disabled = true; b.textContent = "Mengecek…";
       try {
         const st = await API.checkStatus(o.invoice);
-        if (["paid", "delivered"].includes(st.status)) goPaid(st);
+        if (["paid", "sending", "delivered"].includes(st.status)) goPaid(st);
         else { toast("Pembayaran belum terdeteksi. Tunggu sebentar lalu cek lagi."); b.disabled = false; b.innerHTML = `${ic("checkCircle")}Saya Sudah Bayar (Cek Status)`; }
       } catch { toast("Gagal mengecek status, coba lagi."); b.disabled = false; b.innerHTML = `${ic("checkCircle")}Saya Sudah Bayar (Cek Status)`; }
     });
@@ -1295,6 +1329,7 @@ function render() {
   $("#app").innerHTML = pages[r]();
   $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === r || (a.dataset.nav === "katalog" && ["order", "pay", "success"].includes(r))));
   bind[r]?.();
+  if (r === "success") bindSuccessPolling();
   wireCommon($("#app"));
   window.scrollTo(0, 0);
   // Tombol back Telegram

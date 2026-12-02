@@ -36,6 +36,7 @@ return [
     ],
 
         'duitku' => [
+            
         'merchant_code'  => env('DUITKU_MERCHANT_CODE'),
         'api_key'        => env('DUITKU_API_KEY'),
         'sandbox'        => env('DUITKU_SANDBOX', true),
@@ -43,5 +44,8 @@ return [
         'callback_url'   => env('DUITKU_CALLBACK_URL'),
         'fallback_email' => env('DUITKU_FALLBACK_EMAIL'),
     ],
-
+    
+        'fragment' => [
+        'mode' => env('FRAGMENT_MODE', 'fake'),
+    ],
 ];
