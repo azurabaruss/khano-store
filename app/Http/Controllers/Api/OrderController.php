@@ -8,6 +8,7 @@ use App\Services\DuitkuService;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class OrderController extends Controller
 {
@@ -76,6 +77,8 @@ class OrderController extends Controller
         // Minta transaksi QRIS ke Duitku
         try {
             $res = $duitku->createQris($order);
+            Log::info('Duitku inquiry', $res); // catat respons Duitku (termasuk paymentUrl)
+
             $order->update([
                 'payment_reference' => $res['reference'] ?? null,
                 'qr_string'         => $res['qrString'] ?? null,
