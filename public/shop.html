@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Khano Store — Top-Up Telegram Stars Cepat & Aman</title>
+<meta name="description" content="Beli Telegram Stars dengan rupiah. Cukup masukkan username Telegram penerima dan bayar via QRIS, Stars dikirim otomatis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<!-- Telegram Mini App SDK: aman dimuat di browser biasa, aktif hanya saat dibuka dari Telegram -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --primary:#00658f;      /* tombol utama */
+  --primary-h:#00557a;
+  --accent:#24a1de;       /* tombol Buy Stars header */
+  --ink:#0b1c30;          /* judul */
+  --ink-2:#3e4850;        /* teks isi */
+  --ink-3:#565e74;        /* teks samar */
+  --muted:#475569;
+  --bg:#f8f9ff;
+  --bg-2:#eff4ff;
+  --bg-3:#e5eeff;
+  --bg-4:#dce9ff;
+  --line:rgba(190,200,209,.45);
+  --line-2:#bec8d1;
+  --gold:#ffb702;
+  --gold-ink:#7d5800;
+  --gold-bg:#fef3c7;
+  --gold-line:#fde68a;
+  --green:#16a34a;
+  --green-bg:#dcfce7;
+  --red:#dc2626;
+  --r:8px;
+  --shadow:0 1px 8px rgba(0,0,0,.04);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);color:var(--ink-2);background:var(--bg);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--primary);text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font:inherit;color:var(--ink)}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1120px;margin:0 auto;padding:0 48px}
+h1,h2,h3{color:var(--ink);font-family:var(--display);font-weight:700;letter-spacing:-.02em}
+
+/* ---------- Header ---------- */
+.hdr{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 1px rgba(0,0,0,.04)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--gold-bg);border:1px solid var(--gold-line);display:grid;place-items:center;color:var(--gold-ink)}
+.logo svg{width:17px;height:17px}
+.brand b{font-family:var(--display);font-size:18px;letter-spacing:-.02em}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg-3);color:var(--ink-2);white-space:nowrap}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:var(--gold-ink)}
+.nav{display:flex;gap:4px}
+.nav a{font-size:12px;font-weight:500;color:var(--ink-2);padding:8px 12px;border-radius:8px}
+.nav a.on{background:var(--bg-3);color:var(--ink);font-size:13px}
+.nav a:hover{background:var(--bg-2)}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.lnk{font-size:12px;font-weight:500;color:var(--ink-2);padding:8px 12px;border-radius:8px}
+.lnk:hover{background:var(--bg-2)}
+.btn-acc{display:inline-flex;align-items:center;gap:5px;background:var(--accent);color:#fff;font-size:12px;font-weight:500;padding:8px 16px;border-radius:8px;box-shadow:0 1px 1.5px rgba(36,161,222,.3)}
+.btn-acc:hover{filter:brightness(.95)}
+.btn-acc svg{width:12px;height:12px}
+
+/* ---------- Common ---------- */
+main{min-height:60vh}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;font-weight:600;font-size:14px;padding:11px 18px;transition:background .15s,opacity .15s}
+.btn-p{background:var(--primary);color:#fff}
+.btn-p:hover{background:var(--primary-h)}
+.btn-s{background:var(--bg-3);color:var(--ink)}
+.btn-s:hover{background:var(--bg-4)}
+.btn-a{background:var(--accent);color:#fff}
+.btn-a:hover{filter:brightness(.95)}
+.btn-o{background:#fff;border:1px solid var(--line-2);color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.w100{width:100%}
+.eyebrow{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-ink)}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--gold-ink)}
+.eyebrow.blue{color:var(--primary)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.crumb a{color:var(--ink-2)}
+.crumb a:hover{color:var(--primary)}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .cur{color:var(--primary);font-weight:600}
+.crumb svg{width:12px;height:12px}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.status .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+.status .dot.gold{background:var(--gold-ink);box-shadow:none}
+.field label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.field label .o{font-weight:500;color:var(--ink-3)}
+.field label .req{color:var(--red)}
+.inp{display:flex;align-items:center;gap:8px;background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:44px;transition:border-color .15s,box-shadow .15s}
+.inp:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,101,143,.12);background:#fff}
+.inp .pre{color:var(--ink-3)}
+.inp input,.inp textarea{flex:1;border:0;background:transparent;outline:0;font-size:14px;padding:11px 0;min-width:0}
+.inp textarea{resize:vertical;min-height:52px}
+.inp input::placeholder,.inp textarea::placeholder{color:#94a3b8}
+.inp.white{background:#fff}
+.hint{font-size:12px;color:var(--ink-3);margin-top:6px}
+.err{font-size:12px;color:var(--red);margin-top:6px;display:none}
+.field.bad .inp{border-color:var(--red)}
+.field.bad .err{display:block}
+.chip{display:inline-block;font-size:11px;font-weight:500;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:4px 10px}
+.chip.soft{background:var(--bg-3);border-color:transparent;font-weight:600}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--bg-3);color:var(--primary)}
+.tag.gold{background:var(--gold-bg);color:var(--gold-ink)}
+.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.muted{color:var(--ink-3)}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}.mt32{margin-top:32px}.mt40{margin-top:40px}
+.row{display:flex;align-items:center;gap:8px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.layout.wide{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.layout.pay{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.layout.succ{grid-template-columns:minmax(0,1fr) 272px}
+.sticky{position:sticky;top:84px}
+.page{padding:24px 0 72px}
+.page-title{font-size:32px;margin-top:20px}
+.page-sub{font-size:14px;color:var(--ink-2);margin-top:4px}
+.demo-bar{background:var(--gold-bg);border-bottom:1px solid var(--gold-line);color:var(--gold-ink);font-size:12px;text-align:center;padding:6px 16px}
+
+/* ---------- Home ---------- */
+.alert{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid rgba(190,200,209,.3);border-radius:8px;padding:11px 17px;font-size:13px;color:var(--ink-2)}
+.alert svg{color:var(--primary)}
+.alert .st{font-size:11px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.alert .st .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.hero{text-align:center;padding:48px 0 8px}
+.hero h1{font-size:40px;line-height:1.2;max-width:560px;margin:0 auto}
+.hero p{max-width:560px;margin:20px auto 0;font-size:14px;color:var(--ink-2)}
+.hero-form{display:flex;gap:6px;max-width:384px;margin:28px auto 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:var(--shadow)}
+.hero-form .inp{flex:1;border:0;min-height:38px;min-width:0}
+.hero-form .btn{padding:8px 14px;font-weight:500;font-size:13px;white-space:nowrap}
+.hero small{display:block;margin-top:14px;font-size:12px;color:var(--ink-2)}
+.hero small a{font-weight:600}
+.feat{padding:16px;display:flex;gap:10px;align-items:flex-start}
+.feat svg{color:var(--ink);margin-top:2px}
+.feat b{display:block;font-size:13px;color:var(--ink)}
+.feat span{font-size:13px;color:var(--ink-2)}
+.pkg{padding:16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s,box-shadow .15s;border:1px solid var(--line)}
+.pkg:hover{border-color:var(--line-2)}
+.pkg .top{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2)}
+.pkg .top small{font-size:11px}
+.pkg .amt{font-family:var(--display);font-size:22px;font-weight:700;color:var(--ink);margin-top:4px}
+.pkg .amt em{font-style:normal;color:var(--ink-3);font-size:20px}
+.pkg .pr{font-size:15px;font-weight:600;color:var(--ink)}
+.pkg p{font-size:13px;color:var(--ink-2);min-height:40px}
+.pkg .btn{margin-top:8px;padding:8px;font-size:13px;font-weight:500}
+.pkg.hot{border:2px solid var(--primary);padding:15px}
+.pkg.hot .top b,.pkg.hot .top small{color:var(--primary);font-weight:600}
+.pkg.hot .pr{color:var(--primary)}
+.guest-box{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.guest-box b{color:var(--ink)}
+.guest-box p{font-size:13px;margin-top:4px}
+
+/* ---------- Katalog ---------- */
+.grp{margin-top:28px}
+.grp-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.grp-h b{font-size:13px;color:var(--ink)}
+.opt{padding:16px;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.opt:hover{border-color:var(--line-2)}
+.opt .between span{font-size:11px;font-weight:600;color:var(--ink-3)}
+.opt .n{font-family:var(--display);font-size:22px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+.opt .p{font-size:13px;font-weight:600;color:var(--ink);margin-top:6px}
+.opt .ps{font-size:11px;color:var(--ink-3)}
+.opt .btn{margin-top:12px;padding:7px;font-size:12px;font-weight:600}
+.opt.sel{border:2px solid #8fc6dd;padding:15px;box-shadow:0 0 0 3px rgba(0,101,143,.06)}
+.opt.sel .p{color:var(--primary)}
+.opt.sel .btn{background:var(--primary);color:#fff}
+.sum{padding:20px}
+.sum-h{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2);padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sum-h b{font-size:14px;color:var(--ink)}
+.sum .tot{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 0;border-bottom:1px solid var(--line)}
+.sum .tot small{display:block;font-size:11px;color:var(--ink-2)}
+.sum .tot b{font-size:13px;color:var(--ink)}
+.sum .tot strong{font-size:18px;color:var(--ink);font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.seg button{font-size:11px;font-weight:500;padding:8px;border-radius:4px;background:var(--bg-2);color:var(--ink-2);border:1px solid transparent}
+.seg button.on{background:var(--bg-4);color:var(--ink);font-weight:700}
+.seg button[disabled]{opacity:.55;cursor:not-allowed}
+.custom{margin-top:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.custom .inp{width:140px;min-height:36px}
+.guar{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.guar div{border-left:2px solid var(--line-2);padding-left:12px;font-size:12px}
+.guar b{display:block;font-size:12px;color:var(--ink)}
+
+/* ---------- Order ---------- */
+.ocard{padding:16px 16px 18px}
+.ocard-h{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;color:var(--ink);padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.ocard-h .row{gap:6px}
+.ocard-h svg{width:14px;height:14px;color:var(--primary)}
+.ocard-h a,.ocard-h span.r{font-weight:500;color:var(--primary)}
+.ocard-h span.r{color:var(--ink-2);font-weight:600}
+.pk-sel{display:flex;align-items:center;gap:12px}
+.pk-ico{width:40px;height:40px;border-radius:8px;background:var(--bg-3);display:grid;place-items:center;color:var(--gold-ink)}
+.pk-ico svg{width:18px;height:18px;fill:var(--gold-ink);stroke:var(--gold-ink)}
+.pk-sel b{font-size:16px;color:var(--ink);font-family:var(--display)}
+.pk-sel small{display:block;font-size:12px;color:var(--ink-2)}
+.pk-sel .r{margin-left:auto;text-align:right}
+.pk-sel .r b{font-family:var(--font);font-size:16px}
+.pk-sel .r small{font-weight:600}
+.pm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pm button{text-align:left;border:1px solid var(--line);border-radius:6px;padding:11px;display:flex;flex-direction:column;gap:4px;min-height:96px;background:#fff}
+.pm button .between b{font-size:12px;color:var(--ink)}
+.pm button .rad{width:14px;height:14px;border:1.5px solid #94a3b8;border-radius:50%}
+.pm button span.d{font-size:11px;color:var(--ink-2)}
+.pm button .fee{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:10px;font-weight:600;color:var(--ink)}
+.pm button.on{border:2px solid var(--primary);padding:10px}
+.pm button.on .rad{border:0;background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/9px no-repeat}
+.pm button .fee.free{color:var(--gold-ink)}
+.pm button[disabled]{opacity:.55;cursor:not-allowed}
+.agree{display:flex;gap:10px;font-size:11px;color:var(--ink-2);align-items:flex-start}
+.agree input{width:14px;height:14px;margin-top:2px;accent-color:var(--primary);flex:none}
+.tiny-row{display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:10px;font-weight:600;color:var(--ink-2)}
+.tiny-row span+span::before{content:"•";margin-right:16px;color:var(--line-2)}
+.rs{padding:16px}
+.rs-h{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.rs-h h3{font-size:16px;display:flex;align-items:center;gap:8px}
+.rs-h h3 svg{color:var(--primary)}
+.rs-h small{font-size:10px;font-weight:700;color:var(--ink)}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:4px 0;color:var(--ink-2)}
+.kv b{color:var(--ink);font-weight:600}
+.kv .free{color:var(--gold-ink);font-weight:500}
+.total-box{background:var(--bg-2);border-radius:6px;padding:12px;display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.total-box small{display:block;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--ink)}
+.total-box span{font-size:11px}
+.total-box strong{font-size:20px;color:var(--ink);font-family:var(--display)}
+.side-info{padding:16px}
+.side-info h4{font-size:13px;color:var(--ink);display:flex;gap:8px;align-items:center}
+.side-info h4 svg{color:var(--primary)}
+.side-info p{font-size:12px;margin-top:8px}
+.help{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.help .row svg{width:14px;height:14px;color:var(--primary)}
+.help a{font-weight:700}
+
+/* ---------- Payment ---------- */
+.pay-head{padding:20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.pay-head .row{gap:14px;align-items:flex-start}
+.ico-box{width:36px;height:36px;border-radius:8px;background:var(--bg-3);display:grid;place-items:center;color:var(--primary);flex:none}
+.pay-head h2{font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pay-head p{font-size:12px;margin-top:4px;max-width:260px}
+.timer{background:var(--bg-2);border:1px solid var(--bg-4);border-radius:8px;padding:8px 14px;text-align:right;display:flex;align-items:center;gap:10px}
+.timer small{display:block;font-size:10px;letter-spacing:.06em;color:var(--ink-2)}
+.timer b{font-size:16px;color:var(--primary);font-variant-numeric:tabular-nums}
+.timer svg{width:20px;height:20px;color:var(--ink-2)}
+.timer.late b{color:var(--red)}
+.qr-card{padding:20px}
+.qr-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;font-weight:600;color:var(--ink)}
+.qr-top span{display:flex;align-items:center;gap:6px}
+.qr-top .dot{width:6px;height:6px;border-radius:50%;background:var(--primary)}
+.amt-box{background:var(--bg-2);border:1px solid var(--bg-4);border-radius:6px;padding:12px;display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.amt-box small{font-size:10px;color:var(--ink-2)}
+.amt-box strong{display:block;font-size:20px;color:var(--ink);font-family:var(--display)}
+.copy{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--primary);background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+.copy svg{width:12px;height:12px}
+.qr-frame{width:248px;margin:16px auto 0;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;text-align:center}
+.qr-frame .qr{width:200px;height:200px;margin:8px auto;display:grid;place-items:center;background:var(--bg);border:1px dashed var(--line-2);border-radius:6px;color:var(--ink-3);font-size:11px;padding:16px}
+.qr-frame .qr img{width:100%;height:100%;object-fit:contain}
+.qr-frame b{font-size:12px;color:var(--ink)}
+.qr-frame small{display:block;font-size:9px;color:var(--ink-2)}
+.qr-name{text-align:center;margin-top:12px}
+.qr-name b{font-size:12px;color:var(--ink)}
+.qr-name small{display:block;font-size:10px;color:var(--ink-2)}
+.qr-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.qr-acts .btn{font-size:11px;font-weight:500;padding:8px;background:var(--bg-4);color:var(--ink)}
+.qr-acts .btn.alt{background:var(--bg-3)}
+.wait{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;display:flex;justify-content:center;align-items:center;gap:8px}
+.wait .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.paywith{padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:9px;font-weight:600;letter-spacing:.04em;color:var(--ink-2)}
+.paywith .chips{display:flex;flex-wrap:wrap;gap:6px}
+.inv{padding:20px}
+.inv-h{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.inv-h h3{font-size:16px}
+.inv .kv{font-size:12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+.inv .kv:last-of-type{border-bottom:0}
+.inv .kv b{display:flex;align-items:center;gap:6px}
+.inv .kv b svg{width:13px;height:13px;color:var(--ink-3)}
+.inv .grand{display:flex;justify-content:space-between;align-items:center;padding:14px 0 16px;border-top:1px solid var(--line-2);margin-top:4px}
+.inv .grand b{font-size:14px;color:var(--ink)}
+.inv .grand strong{font-size:15px;color:var(--primary)}
+.cancel{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;font-size:11px;font-weight:500;color:var(--ink-2)}
+.cancel:hover{color:var(--red)}
+.note-blue{padding:16px;background:#e9f1ff;border-color:var(--bg-4)}
+.note-blue h4{font-size:13px;color:var(--gold-ink);display:flex;gap:8px;align-items:center}
+.note-blue p{font-size:11px;margin-top:8px;color:var(--ink)}
+.note-blue .in{background:#fff;border-radius:6px;padding:8px 10px;margin-top:10px;display:flex;gap:8px;font-size:10px;color:var(--ink)}
+.note-blue .in svg{width:12px;height:12px;color:var(--gold-ink);margin-top:2px}
+.help2{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.help2 .row{gap:10px}
+.help2 .av{width:28px;height:28px;border-radius:50%;background:var(--bg-3);display:grid;place-items:center;color:var(--primary)}
+.help2 .av svg{width:14px;height:14px}
+.help2 b{font-size:11px;color:var(--ink);display:block}
+.help2 small{font-size:10px}
+.help2 a{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;background:var(--bg-4);border-radius:4px;padding:5px 8px}
+.help2 a svg{width:11px;height:11px}
+
+/* ---------- Success ---------- */
+.ok-head{padding:28px 32px}
+.ok-head .between{align-items:flex-start}
+.ok-ic{width:32px;height:32px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;color:var(--green);flex:none}
+.ok-head h2{font-size:20px}
+.ok-head p{font-size:12px;margin-top:2px}
+.ok-badge{background:var(--bg-2);border:1px solid var(--bg-4);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:10px;white-space:nowrap}
+.ok-badge b{font-size:15px;color:var(--ink);display:flex;align-items:center;gap:6px}
+.ok-badge b svg{width:16px;height:16px;fill:var(--gold);stroke:var(--gold)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.step{display:flex;gap:10px;align-items:flex-start}
+.step .c{width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.step .c svg{width:11px;height:11px;stroke-width:3}
+.step .c.soft{background:var(--green-bg);color:var(--green)}
+.step .c.wait{background:var(--bg-3);color:var(--primary)}
+.step b{display:block;font-size:10px;color:var(--ink)}
+.step span{font-size:10px}
+.step a{font-size:10px;font-weight:600}
+.rcpt{padding:32px}
+.rcpt small.lab{font-size:9px;font-weight:600;letter-spacing:.06em;color:var(--ink-2)}
+.rcpt h3{font-size:16px;margin-top:4px}
+.rcpt .grid2{gap:18px 24px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.rcpt .grid2 small{display:block;font-size:9px;font-weight:600;color:var(--ink-2)}
+.rcpt .grid2 b{font-size:12px;color:var(--ink);font-weight:500;display:flex;align-items:center;gap:6px}
+.rcpt .grid2 b svg{width:12px;height:12px;fill:var(--gold);stroke:var(--gold)}
+.rcpt .grid2 .blue{color:var(--primary)}
+.rcpt .grid2 .green{color:var(--green)}
+.rcpt .dot{width:7px;height:7px;border-radius:50%;background:#22c55e}
+.rcpt .sub{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.rcpt .sub .kv{font-size:10px;padding:3px 0}
+.rcpt .sub .kv .g{color:var(--green)}
+.rcpt .grand{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.rcpt .grand b{font-size:12px;color:var(--ink)}
+.rcpt .grand strong{font-size:16px;color:var(--primary)}
+.rcpt .hash{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:10px;color:var(--ink)}
+.rcpt .hash a{display:inline-flex;gap:4px;align-items:center}
+.rcpt .hash svg{width:11px;height:11px}
+.warn{background:#fdf8ec;border:1px solid #f5ecd4;border-radius:8px;padding:20px;display:flex;gap:14px;margin-top:24px}
+.warn .ic{width:30px;height:30px;border-radius:6px;background:var(--gold-line);display:grid;place-items:center;color:var(--gold-ink);flex:none}
+.warn h4{font-size:15px;color:#5a3e00;font-family:var(--display)}
+.warn p{font-size:12px;color:#8a5a00;margin-top:6px;line-height:1.7}
+.warn p b{color:#5a3e00}
+.warn small{display:flex;gap:6px;align-items:flex-start;margin-top:10px;font-size:9px;font-weight:600;color:#5a3e00}
+.warn small svg{width:11px;height:11px}
+.sc{padding:20px}
+.sc h4{font-size:12px;color:var(--ink)}
+.sc p{font-size:10px;margin-top:6px}
+.sc .btn{margin-top:14px;font-size:11px;font-weight:500;padding:8px}
+.sc ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.sc li{display:flex;gap:8px;font-size:10px}
+.sc li svg{width:13px;height:13px;color:var(--primary);flex:none;margin-top:1px}
+.sc li b{color:var(--ink)}
+.sc .ft{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:10px}
+.sc .ft a{font-weight:600}
+
+/* ---------- Cara Kerja ---------- */
+.ck-hero{padding:40px 0 48px;background:var(--bg-2)}
+.ck-hero .between{align-items:flex-end}
+.ck-hero h1{font-size:40px;line-height:1.2;max-width:420px;margin-top:14px}
+.ck-hero p{max-width:400px;margin-top:14px;font-size:14px}
+.badge-blue{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--primary);background:var(--bg-4);padding:4px 10px;border-radius:999px;margin-top:14px}
+.badge-blue svg{width:11px;height:11px}
+.box-status{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;white-space:nowrap}
+.box-status .dot{width:7px;height:7px;border-radius:50%;background:var(--gold-ink)}
+.ck-sec{padding:40px 0}
+.ck-sec h2{font-size:28px}
+.ck-sec .lead{font-size:13px;margin-top:4px}
+.ck-sec.center{text-align:center}
+.st4{padding:16px;display:flex;flex-direction:column;gap:6px}
+.st4 .between b{font-size:16px;color:var(--primary);font-family:var(--display)}
+.st4 .between svg{color:var(--primary)}
+.st4 h4{font-size:14px;color:var(--ink)}
+.st4 p{font-size:11px;min-height:48px}
+.st4 .ft{display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:var(--ink);padding-top:10px;border-top:1px solid var(--line);margin-top:auto}
+.st4 .ft .b{color:var(--primary)}
+.tips{background:var(--bg-3);border:1px solid var(--bg-4);border-radius:8px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.tips .row{gap:14px;align-items:flex-start}
+.tips .bulb{width:40px;height:40px;border-radius:50%;background:var(--gold-line);display:grid;place-items:center;color:var(--gold-ink);flex:none}
+.tips h4{font-size:15px;color:var(--ink)}
+.tips p{font-size:12px;margin-top:2px}
+.tips .box-status svg{width:12px;height:12px;color:var(--primary)}
+.cmp{padding:20px;display:flex;flex-direction:column}
+.cmp.on{border:1.5px solid #8fc6dd}
+.cmp-h{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.cmp-h h4{font-size:15px;color:var(--ink);display:flex;gap:8px;align-items:center}
+.cmp-h small{display:block;font-size:10px;margin-left:24px}
+.cmp ul{list-style:none;display:flex;flex-direction:column;gap:12px;margin:16px 0 24px;font-size:11px}
+.cmp li{display:flex;gap:8px}
+.cmp li svg{width:13px;height:13px;color:var(--primary);flex:none;margin-top:1px}
+.cmp li b{color:var(--ink)}
+.cmp .btn{margin-top:auto;font-size:11px;padding:10px}
+.sec-band{background:var(--bg-2)}
+.jam{padding:20px}
+.jam .ico-box{width:40px;height:40px;margin-bottom:16px}
+.jam h4{font-size:15px;color:var(--ink);font-family:var(--display)}
+.jam p{font-size:12px;margin-top:8px}
+.cta{background:#d3e4fe;border-radius:10px;padding:40px;display:flex;justify-content:space-between;align-items:center;gap:24px}
+.cta h2{font-size:30px;line-height:1.2;max-width:340px;margin-top:8px}
+.cta p{font-size:12px;max-width:340px;margin-top:8px}
+.cta .row{gap:10px;flex-wrap:wrap}
+.cta .btn{font-size:12px;padding:11px 16px}
+
+/* ---------- Legal ---------- */
+.doc{padding:32px;max-width:760px}
+.doc h2{font-size:18px;margin-top:24px}
+.doc h2:first-of-type{margin-top:8px}
+.doc p,.doc li{font-size:14px;margin-top:8px;line-height:1.7}
+.doc ul,.doc ol{padding-left:20px}
+.doc .upd{font-size:12px;color:var(--ink-3)}
+.legal-tabs{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+.legal-tabs a{font-size:12px;font-weight:600;padding:7px 12px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+.legal-tabs a.on{background:var(--bg-3);color:var(--ink);border-color:transparent}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.contact-grid a{display:block;padding:16px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.contact-grid a small{display:block;font-size:11px;color:var(--ink-3)}
+.contact-grid a b{font-size:14px;word-break:break-all}
+
+/* ---------- Footer ---------- */
+.ftr{background:var(--bg-2);padding:40px 0 28px;margin-top:0}
+.ftr .top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.ftr .brand b{font-size:16px}
+.ftr p{font-size:11px;max-width:330px;margin-top:8px}
+.ftr .pay{text-align:right}
+.ftr .pay small{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--ink);margin-bottom:8px}
+.ftr .pay .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ftr .bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:11px}
+.ftr .bot nav{display:flex;gap:16px;flex-wrap:wrap}
+.ftr .bot nav a{color:var(--ink-2)}
+.ftr .bot nav a:hover{color:var(--primary)}
+.ftr .disc{font-size:10px;color:var(--ink-3);margin-top:10px;max-width:none}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:960px){
+  .wrap{padding:0 20px}
+  .layout,.layout.wide,.layout.pay,.layout.succ{grid-template-columns:1fr}
+  .sticky{position:static}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .contact-grid{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .nav{display:none}
+  .hdr .pill{display:none}
+  .hdr .wrap{height:56px}
+  .hero{padding-top:32px}
+  .hero h1,.ck-hero h1{font-size:30px}
+  .page-title{font-size:26px}
+  .grid3,.guar{grid-template-columns:1fr}
+  .grid3.keep{grid-template-columns:repeat(3,1fr);gap:8px}
+  .grid3.keep .opt{padding:12px}
+  .grid3.keep .opt.sel{padding:11px}
+  .grid3.keep .opt .n{font-size:18px}
+  .grid3.keep .opt .between span{display:none}
+  .grid2{grid-template-columns:1fr}
+  .page .between{flex-wrap:wrap}
+  .box-status{white-space:normal}
+  .pm{grid-template-columns:1fr}
+  .pm button{min-height:auto}
+  .steps{grid-template-columns:1fr}
+  .alert{flex-direction:column;align-items:flex-start}
+  .guest-box,.tips,.cta,.pay-head,.ok-head .between{flex-direction:column;align-items:flex-start}
+  .ck-hero .between{flex-direction:column;align-items:flex-start;gap:16px}
+  .ok-head,.rcpt{padding:20px}
+  .cta{padding:24px}
+  .cta h2{font-size:24px}
+  .ftr .pay{text-align:left}
+  .ftr .pay .chips{justify-content:flex-start}
+  .doc{padding:20px}
+}
+@media (max-width:400px){
+  .grid4{grid-template-columns:1fr}
+  .btn-acc span{display:none}
+}
+/* Saat dibuka di dalam Telegram (mini app): header ringkas */
+body.tg .hdr-r .lnk{display:none}
+</style>
+</head>
+<body>
+
+<div id="demoBar" class="demo-bar" hidden>Mode demo: pembayaran dan pengiriman masih simulasi, belum terhubung ke payment gateway &amp; Fragment.</div>
+
+<header class="hdr">
+  <div class="wrap">
+    <div class="row" style="gap:10px">
+      <a href="#/" class="brand"><span class="logo" data-ic="star"></span><b data-cfg="storeName"></b></a>
+      <span class="pill"><span class="dot"></span>Mode Tamu</span>
+    </div>
+    <nav class="nav">
+      <a href="#/katalog" data-nav="katalog">Buy Stars</a>
+      <a href="#/cara-kerja" data-nav="cara-kerja">Cara Kerja</a>
+    </nav>
+    <div class="hdr-r">
+      <button class="lnk" data-soon>Masuk</button>
+      <a href="#/katalog" class="btn-acc"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Buy Stars</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <a href="#/" class="brand"><span class="logo" data-ic="star"></span><b data-cfg="storeName"></b></a>
+        <p>Platform top-up Telegram Stars cepat, aman, dan tanpa registrasi wajib. Khusus dibangun untuk pengguna dan pengembang komunitas indie Telegram.</p>
+      </div>
+      <div class="pay">
+        <small>PEMBAYARAN INSTAN</small>
+        <div class="chips" id="ftrPay"></div>
+      </div>
+    </div>
+    <div class="bot">
+      <span>© <span id="yr"></span> <span data-cfg="storeName"></span>. Semua hak cipta dilindungi.</span>
+      <nav>
+        <a href="#/syarat">Syarat &amp; Ketentuan</a>
+        <a href="#/refund">Kebijakan Refund</a>
+        <a href="#/kontak">Kontak</a>
+      </nav>
+    </div>
+    <p class="disc"><span data-cfg="storeName"></span> adalah penjual independen dan tidak berafiliasi dengan Telegram FZ-LLC. Telegram dan Telegram Stars adalah merek milik pemiliknya masing-masing.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   KONFIGURASI — ubah bagian ini saja untuk nama toko, kontak, dan harga
+   ===================================================================== */
+const CONFIG = {
+  storeName: "Khano Store",
+  invoicePrefix: "KS",
+  supportTelegram: "khanorobot",          // tanpa @ — bot/CS untuk bantuan
+  supportEmail: "support@khanostore.my.id",
+  supportWhatsApp: "6281234567890",        // format 62xxxx, ganti dengan nomor asli
+  businessAddress: "Tanjung Morawa, Deli Serdang, Sumatera Utara",
+  merchantName: "KHANO, TJ. MORAWA",       // nama merchant yang tercetak di QRIS
+  minStars: 50,
+  maxStars: 100000,
+  paymentExpiryMinutes: 15,
+  deliveryEstimate: "1 - 3 Menit",
+  demoMode: true,                          // true = simulasi; ubah ke false setelah backend siap
+  apiBase: "/api",                         // endpoint backend kamu (create order, cek status)
+
+  // Paket di katalog. price = total rupiah.
+  groups: [
+    { title: "Paket Starter", note: "Untuk reaksi & donasi mini bot", items: [
+      { stars: 50,  price: 15000 }, { stars: 100, price: 29000 }, { stars: 150, price: 44000 } ]},
+    { title: "Paket Populer", note: "Pilihan channel & komunitas", items: [
+      { stars: 250, price: 72500 }, { stars: 350, price: 101500 }, { stars: 500, price: 143000, badge: "Populer" } ]},
+    { title: "Paket Kreator", note: "Untuk developer & owner bot", items: [
+      { stars: 750, price: 215000 }, { stars: 1000, price: 285000 }, { stars: 1500, price: 427000 } ]},
+  ],
+
+  // Kartu paket di beranda
+  homePackages: [
+    { label: "Starter",     stars: 100,  desc: "Cocok untuk gift reaction atau voting bot kecil." },
+    { label: "Komunitas",   stars: 250,  desc: "Ideal untuk unlock konten video Telegram Channel." },
+    { label: "Populer",     stars: 500,  desc: "Pilihan developer indie untuk integrasi bot & Mini App.", hot: true },
+    { label: "Pro Creator", stars: 1000, desc: "Volume hemat per star untuk giveaway atau operasional bot." },
+  ],
+
+  // Harga per star untuk jumlah custom (dipakai kalau jumlah tidak ada di katalog)
+  customRate(stars) {
+    if (stars >= 1500) return 284;
+    if (stars >= 1000) return 285;
+    if (stars >= 500)  return 286;
+    if (stars >= 250)  return 290;
+    return 300;
+  },
+
+  paymentMethods: [
+    { id: "qris",  name: "QRIS",    desc: "BCA, Mandiri, GoPay, OVO, ShopeePay", fee: 0,    enabled: true },
+    { id: "gopay", name: "GoPay",   desc: "Direct link aplikasi ponsel",         fee: 1000, enabled: false },
+    { id: "bcava", name: "BCA VA",  desc: "Transfer m-BCA / ATM",                 fee: 2500, enabled: false },
+  ],
+  footerPayments: ["QRIS", "GoPay", "DANA", "BCA VA", "Mandiri"],
+  payableWith: ["BCA", "Mandiri", "BRI", "BNI", "GoPay", "OVO", "DANA", "ShopeePay"],
+};
+
+/* =====================================================================
+   IKON (garis sederhana)
+   ===================================================================== */
+const IC = {
+  star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  shieldCheck:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  lockOff:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/><path d="m2 2 20 20"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  arrowR:'<path d="M5 12h14M13 5l7 7-7 7"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  checkCircle:'<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-5"/>',
+  home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  chev:'<path d="m9 18 6-6-6-6"/>',
+  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  receipt:'<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  headset:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+  timer:'<circle cx="12" cy="14" r="8"/><path d="M12 10v4l2 2M10 2h4"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  login:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+  rotate:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  ext:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>',
+  at:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
+  bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+  cart:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
+  eyeOff:'<path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.7 2.7M6.6 6.6A13 13 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="m2 2 20 20M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  network:'<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><circle cx="12" cy="12" r="2"/><path d="M12 7v3M10.6 13.4 6.4 17.6M13.4 13.4l4.2 4.2"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  wa:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/>',
+};
+const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24">${IC[n] || ""}</svg>`;
+
+/* =====================================================================
+   UTIL
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const rp = n => "Rp " + Math.round(n).toLocaleString("id-ID");
+const fmt = n => Number(n).toLocaleString("id-ID");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const cleanUser = s => String(s || "").trim().replace(/^https?:\/\/t\.me\//i, "").replace(/^@+/, "");
+const validUser = u => /^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(u);
+const validWA = w => /^(\+?62|0)8[0-9]{7,12}$/.test(String(w).replace(/[\s-]/g, ""));
+const allPkgs = () => CONFIG.groups.flatMap(g => g.items);
+function priceFor(stars) {
+  const p = allPkgs().find(x => x.stars === stars);
+  return p ? p.price : stars * CONFIG.customRate(stars);
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2400);
+}
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); toast("Disalin: " + txt); }
+  catch { toast("Gagal menyalin, salin manual: " + txt); }
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const S = Object.assign({
+  stars: 500, username: "", email: "", wa: "", note: "", method: "qris", order: null,
+}, store.get("ks_state", {}));
+const save = () => store.set("ks_state", S);
+
+/* =====================================================================
+   API — ganti isi fungsi ini saat backend siap (demoMode: false)
+   ===================================================================== */
+const API = {
+  async createOrder(payload) {
+    if (CONFIG.demoMode) {
+      const d = new Date();
+      const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+      const id = `${CONFIG.invoicePrefix}-${ymd}-${Math.floor(1000 + Math.random() * 9000)}`;
+      return { invoice: id, status: "pending", amount: payload.amount, qrImage: null,
+               expiresAt: Date.now() + CONFIG.paymentExpiryMinutes * 60000, createdAt: Date.now() };
+    }
+    // Backend kamu: buat transaksi di Duitku/Tokopay, simpan order, kembalikan invoice + gambar/string QR
+    const r = await fetch(CONFIG.apiBase + "/orders", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, tgInitData: window.Telegram?.WebApp?.initData || "" }),
+    });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || "Gagal membuat pesanan");
+    return r.json();
+  },
+  async checkStatus(invoice) {
+    if (CONFIG.demoMode) return { status: "paid", txHash: null };
+    const r = await fetch(CONFIG.apiBase + "/orders/" + encodeURIComponent(invoice));
+    if (!r.ok) throw new Error("Gagal cek status");
+    return r.json(); // { status: "pending" | "paid" | "delivered" | "expired" | "failed", txHash }
+  },
+  async cancel(invoice) {
+    if (CONFIG.demoMode) return { ok: true };
+    await fetch(CONFIG.apiBase + "/orders/" + encodeURIComponent(invoice) + "/cancel", { method: "POST" });
+  },
+};
+
+/* =====================================================================
+   PARTIALS
+   ===================================================================== */
+const crumb = (...parts) => `<div class="crumb"><a href="#/">${ic("home")}${parts.length && parts[0].home === false ? "" : "Home"}</a>${
+  parts.map(p => `<span>/</span>${p.href ? `<a href="${p.href}">${esc(p.t)}</a>` : `<span class="${p.cls || ""}">${esc(p.t)}</span>`}`).join("")}</div>`;
+const tg = () => "@" + CONFIG.supportTelegram;
+const tgLink = () => "https://t.me/" + CONFIG.supportTelegram;
+const helpSmall = () => `<div class="card help"><span class="row">${ic("headset")}Butuh bantuan?</span><a href="${tgLink()}" target="_blank" rel="noopener">${tg()}</a></div>`;
+
+/* =====================================================================
+   PAGES
+   ===================================================================== */
+const pages = {};
+
+pages.home = () => `
+<div class="wrap page" style="padding-top:16px">
+  <div class="alert">
+    <span class="row">${ic("shieldCheck")}Transaksi instan tanpa registrasi — akun Telegram langsung menerima Stars.</span>
+    <span class="st"><span class="dot"></span>Pembayaran QRIS otomatis</span>
+  </div>
+
+  <section class="hero">
+    <h1>Top-Up Telegram Stars Cepat &amp; Aman</h1>
+    <p>Beli Stars untuk gift channel, bot AI, atau konten premium Telegram dalam hitungan detik. Cukup masukkan username Telegram penerima dan bayar via QRIS otomatis.</p>
+    <form class="hero-form" id="heroForm" novalidate>
+      <label class="inp"><span class="pre">@</span><input id="heroUser" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.username)}"></label>
+      <button class="btn btn-p" type="submit">${ic("arrowR")}Lanjut Order</button>
+    </form>
+    <small>Sudah punya akun? <a href="#" data-soon>Masuk</a></small>
+  </section>
+
+  <div class="grid3 mt40">
+    <div class="card feat">${ic("shield")}<div><b>100% Non-Custodial</b><span>Saldo langsung masuk dompet Telegram tujuan.</span></div></div>
+    <div class="card feat">${ic("zap")}<div><b>Proses 1-3 Menit</b><span>Verifikasi otomatis pembayaran QRIS real-time.</span></div></div>
+    <div class="card feat">${ic("lockOff")}<div><b>Tanpa Password / OTP</b><span>Cukup username publik, privasi terjamin 100%.</span></div></div>
+  </div>
+
+  <section class="mt40" style="padding-top:8px">
+    <div class="eyebrow"><span class="dot"></span>Katalog Instan</div>
+    <div class="sec-h mt8">
+      <div><h2 style="font-size:24px">Pilihan Paket Paling Populer</h2><p style="font-size:12px;margin-top:2px">Pilih jumlah Stars untuk checkout langsung tanpa antre.</p></div>
+      <a href="#/katalog" class="row" style="font-size:12px;font-weight:600">Lihat Semua Nominal ${ic("arrowR")}</a>
+    </div>
+    <div class="grid4 mt16">
+      ${CONFIG.homePackages.map(p => `
+        <div class="card pkg ${p.hot ? "hot" : ""}" data-pick="${p.stars}">
+          <div class="top"><b style="font-weight:500">${esc(p.label)}</b><small>${fmt(p.stars)} Stars</small></div>
+          <div class="amt">${fmt(p.stars)} <em>Stars</em></div>
+          <div class="pr">${rp(priceFor(p.stars))}</div>
+          <p>${esc(p.desc)}</p>
+          <button class="btn ${p.hot ? "btn-p" : "btn-s"}">Pilih Paket</button>
+        </div>`).join("")}
+    </div>
+  </section>
+
+  <div class="card guest-box mt32">
+    <div class="row" style="align-items:flex-start">${ic("info")}<div>
+      <b style="font-size:13px">Tamu vs Akun Terdaftar</b>
+      <p><b>Tamu:</b> Struk instan via tautan invoice &amp; Stars dikirim langsung ke username.<br><b>Akun Terdaftar:</b> Riwayat transaksi tersimpan rapi dan kuitansi unduhan PDF.</p>
+    </div></div>
+    <button class="btn btn-s" style="font-size:13px;font-weight:500" data-soon>Masuk / Buat Akun</button>
+  </div>
+</div>`;
+
+pages.katalog = () => {
+  const price = priceFor(S.stars);
+  const inCatalog = allPkgs().some(p => p.stars === S.stars);
+  return `
+<div class="wrap page">
+  <div class="between">
+    <div class="crumb"><a href="#/">${ic("home")}Beranda</a><span>›</span><b>Beli Telegram Stars</b></div>
+    <span class="status"><span class="dot"></span>Pengiriman otomatis via Fragment</span>
+  </div>
+  <h1 class="page-title">Katalog Telegram Stars</h1>
+  <p class="page-sub">Pilih paket stars untuk dikirim langsung ke akun Telegram tujuan secara instan tanpa perlu mendaftar.</p>
+
+  <div class="layout mt8">
+    <div>
+      ${CONFIG.groups.map(g => `
+        <div class="grp">
+          <div class="grp-h"><b>${esc(g.title)}</b><span>${esc(g.note)}</span></div>
+          <div class="grid3 keep">
+            ${g.items.map(it => `
+              <div class="card opt ${it.stars === S.stars ? "sel" : ""}" data-sel="${it.stars}">
+                <div class="between"><div class="n">${fmt(it.stars)}${it.badge ? `<span class="tag">${esc(it.badge)}</span>` : ""}</div><span>Stars</span></div>
+                <div class="p">${rp(it.price)}</div>
+                <div class="ps">${rp(it.price / it.stars)} / star</div>
+                <button class="btn btn-s">Pilih</button>
+              </div>`).join("")}
+          </div>
+        </div>`).join("")}
+
+      <div class="card custom">
+        <div style="flex:1;min-width:180px"><b style="font-size:13px;color:var(--ink)">Jumlah lain</b><div class="hint" style="margin:2px 0 0">Minimal ${fmt(CONFIG.minStars)} stars, harga per star menyesuaikan jumlah.</div></div>
+        <label class="inp white"><input id="customStars" type="number" inputmode="numeric" min="${CONFIG.minStars}" placeholder="mis. 600" value="${inCatalog ? "" : S.stars}"></label>
+        <span id="customPrice" style="font-size:13px;font-weight:600;color:var(--ink);min-width:110px">${inCatalog ? "" : rp(price)}</span>
+      </div>
+
+      <div class="guar">
+        <div><b>Garansi Pengiriman</b>Jika stars belum masuk dalam 10 menit, dana dikembalikan 100% sesuai <a href="#/refund">kebijakan refund</a>.</div>
+        <div><b>Privasi Terjamin</b>Tanpa password akun. Cukup username publik untuk pengiriman resmi.</div>
+        <div><b>Dukungan 24/7</b>Butuh bantuan pesanan? Hubungi CS Telegram kami di <a href="${tgLink()}" target="_blank" rel="noopener">${tg()}</a>.</div>
+      </div>
+    </div>
+
+    <aside class="card sum sticky">
+      <div class="sum-h"><b>Ringkasan Pesanan</b><span>Mode Tamu</span></div>
+      <div class="tot"><div><small>Paket Terpilih</small><b id="sumStars">${fmt(S.stars)} Stars</b></div><div style="text-align:right"><small>Total Bayar</small><strong id="sumPrice">${rp(price)}</strong></div></div>
+      <form id="katForm" novalidate>
+        <div class="field mt16" id="fUser"><label>Username Telegram <span class="req">*</span></label>
+          <div class="inp"><span class="pre">@</span><input id="kUser" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.username)}"></div>
+          <div class="err">Username tidak valid (5–32 karakter: huruf, angka, underscore).</div></div>
+        <div class="field mt16"><label>Email Penerima Nota <span class="o">Opsional</span></label>
+          <div class="inp"><input id="kEmail" type="email" placeholder="nama@email.com" value="${esc(S.email)}"></div></div>
+        <div class="field mt16"><label>Metode Pembayaran</label>
+          <div class="seg">${CONFIG.paymentMethods.slice(0, 2).map(m => `<button type="button" data-m="${m.id}" class="${S.method === m.id ? "on" : ""}" ${m.enabled ? "" : "disabled title='Segera hadir'"}>${esc(m.name)}</button>`).join("")}</div></div>
+        <button class="btn btn-p w100 mt24" type="submit">${ic("lock")}Lanjut ke Pembayaran</button>
+        <p style="text-align:center;font-size:11px;margin-top:10px">Pengiriman instan via Fragment protocol TON.</p>
+      </form>
+    </aside>
+  </div>
+</div>`;
+};
+
+pages.order = () => {
+  const price = priceFor(S.stars);
+  const m = CONFIG.paymentMethods.find(x => x.id === S.method) || CONFIG.paymentMethods[0];
+  const total = price + m.fee;
+  return `
+<div class="wrap page">
+  <div class="between">
+    <div class="crumb"><span>/</span><a href="#/katalog">Buy Stars</a><span>/</span><b>Guest Checkout</b></div>
+    <span class="status" style="font-size:11px;font-weight:600;color:var(--ink)"><span class="dot gold"></span>Guest Mode • Tanpa Registrasi</span>
+  </div>
+  <div class="between" style="align-items:flex-end">
+    <div><h1 class="page-title">Buat Pesanan</h1><p class="page-sub">Stars dikirim langsung ke username Telegram tujuan setelah pembayaran diverifikasi.</p></div>
+    <span class="box-status">${ic("lock")}Koneksi HTTPS terenkripsi</span>
+  </div>
+
+  <form class="layout wide mt24" id="orderForm" novalidate>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card ocard">
+        <div class="ocard-h"><span class="row">${ic("layers")}1. Paket Terpilih</span><a href="#/katalog">Ganti Paket</a></div>
+        <div class="pk-sel"><div class="pk-ico">${ic("star")}</div><div><b>${fmt(S.stars)} Stars</b><small>Kredit resmi Telegram</small></div>
+          <div class="r"><b>${rp(price)}</b><small>${rp(price / S.stars)}/Star</small></div></div>
+      </div>
+
+      <div class="card ocard">
+        <div class="ocard-h"><span class="row">${ic("user")}2. Data Penerima &amp; Kontak</span></div>
+        <div class="field" id="oUserF"><label>Username Telegram Penerima <span class="o">Contoh: durov</span></label>
+          <div class="inp white"><span class="pre">@</span><input id="oUser" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.username)}"><span title="Username publik di Telegram: Settings → Username" style="color:var(--ink-3);display:flex">${ic("help")}</span></div>
+          <div class="hint">Pastikan username akun benar dan privasi mengizinkan penerimaan Stars.</div>
+          <div class="err">Username tidak valid (5–32 karakter: huruf, angka, underscore).</div></div>
+        <div class="field mt16" id="oWaF"><label>Nomor WhatsApp <span class="o">Untuk bukti transaksi</span></label>
+          <div class="inp white"><span class="pre">${ic("phone")}</span><input id="oWa" type="tel" inputmode="tel" placeholder="081234567890" value="${esc(S.wa)}"></div>
+          <div class="err">Nomor WhatsApp tidak valid (contoh: 081234567890).</div></div>
+        <div class="field mt16"><label>Catatan <span class="o" style="margin-right:auto;margin-left:4px">(Opsional)</span></label>
+          <div class="inp white"><textarea id="oNote" placeholder="Pesan khusus atau keterangan pesanan jika ada">${esc(S.note)}</textarea></div></div>
+      </div>
+
+      <div class="card ocard">
+        <div class="ocard-h"><span class="row">${ic("card")}3. Metode Pembayaran</span><span class="r">Verifikasi Otomatis</span></div>
+        <div class="pm">${CONFIG.paymentMethods.map(x => `
+          <button type="button" data-m="${x.id}" class="${S.method === x.id ? "on" : ""}" ${x.enabled ? "" : "disabled title='Segera hadir'"}>
+            <span class="between"><b>${esc(x.name)}</b><span class="rad"></span></span>
+            <span class="d">${esc(x.desc)}</span>
+            <span class="fee ${x.fee ? "" : "free"}">${x.enabled ? (x.fee ? "+" + rp(x.fee) + " Fee" : "Bebas Biaya") : "Segera hadir"}</span>
+          </button>`).join("")}</div>
+      </div>
+
+      <div class="card ocard">
+        <label class="agree"><input type="checkbox" id="oAgree"><span>Saya menyetujui <a href="#/syarat">syarat &amp; ketentuan</a> transaksi non-custodial ${esc(CONFIG.storeName)} dan mengonfirmasi username Telegram penerima sudah benar.</span></label>
+        <button class="btn btn-p w100 mt16" type="submit" id="oSubmit">${ic("lock")}Lanjut ke Pembayaran ${esc(m.name)} (${rp(total)})</button>
+        <div class="tiny-row"><span>Proses Otomatis</span><span>Garansi Transaksi Aman</span></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px" class="sticky">
+      <div class="card rs">
+        <div class="rs-h"><h3>${ic("receipt")}Ringkasan Pesanan</h3><small>#ORD-GUEST</small></div>
+        <div class="kv" style="font-size:13px;color:var(--ink)"><span>${fmt(S.stars)} Telegram Stars</span><b>${rp(price)}</b></div>
+        <div class="kv"><span>Biaya Layanan</span>${m.fee ? `<b>${rp(m.fee)}</b>` : `<span class="free">Rp 0 (Bebas Biaya)</span>`}</div>
+        <div class="kv"><span>Estimasi Pengiriman</span><b>${CONFIG.deliveryEstimate}</b></div>
+        <div class="total-box"><div><small>TOTAL TAGIHAN</small><span>Sudah termasuk semua biaya</span></div><strong>${rp(total)}</strong></div>
+      </div>
+      <div class="card side-info"><h4>${ic("shieldCheck")}Privasi &amp; Keamanan</h4>
+        <p>${esc(CONFIG.storeName)} hanya membutuhkan handle Telegram publik Anda. Kami tidak akan pernah meminta kata sandi, kode OTP, atau akses akun Telegram apa pun.</p></div>
+      ${helpSmall()}
+    </div>
+  </form>
+</div>`;
+};
+
+pages.pay = () => {
+  const o = S.order;
+  if (!o) { location.hash = "#/katalog"; return ""; }
+  const m = CONFIG.paymentMethods.find(x => x.id === o.method) || CONFIG.paymentMethods[0];
+  const qr = o.qrImage
+    ? `<img src="${esc(o.qrImage)}" alt="Kode QRIS ${esc(o.invoice)}">`
+    : `<span>${CONFIG.demoMode ? "QR QRIS dari payment gateway akan tampil di sini (mode demo)." : "Memuat QR…"}</span>`;
+  return `
+<div class="wrap page">
+  <div class="crumb"><a href="#/">${ic("home")}Home</a><span>/</span><a href="#/katalog">Buy Stars</a><span>/</span><span>Guest Checkout</span><span>/</span><span class="cur">QRIS #${esc(o.invoice)}</span></div>
+
+  <div class="card pay-head mt16">
+    <div class="row"><span class="ico-box">${ic("qr")}</span><div>
+      <h2>Menunggu Pembayaran <span class="pill"><span class="dot"></span>Mode Tamu</span></h2>
+      <p>Pindai kode QRIS di bawah menggunakan mobile banking atau aplikasi dompet digital Anda.</p></div></div>
+    <div class="timer" id="timer"><div><small>SISA WAKTU BAYAR</small><b id="tLeft">--:--</b></div>${ic("timer")}</div>
+  </div>
+
+  <div class="layout pay mt16">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card qr-card">
+        <div class="qr-top"><span><span class="dot"></span>QRIS Standar Pembayaran Nasional</span><span>${esc(o.invoice)}</span></div>
+        <div class="amt-box"><div><small>Total Tagihan (Pas)</small><strong>${rp(o.amount)}</strong></div>
+          <button class="copy" data-copy="${o.amount}">${ic("copy")}Salin</button></div>
+        <div class="qr-frame"><b>${esc(CONFIG.merchantName)}</b><div class="qr" id="qrBox">${qr}</div><small>SATU QRIS UNTUK SEMUA</small></div>
+        <div class="qr-name"><b>${esc(CONFIG.merchantName)}</b><small>Bayar sesuai nominal di atas</small></div>
+        <div class="qr-acts">
+          <button class="btn" id="dlQr" ${o.qrImage ? "" : "disabled"}>${ic("download")}Unduh QRIS</button>
+          <button class="btn alt" id="guide">${ic("help")}Panduan Bayar</button>
+        </div>
+        <div class="wait" id="waitLine"><span class="dot"></span>Menunggu konfirmasi pembayaran otomatis…</div>
+      </div>
+      <div class="card paywith"><span>DAPAT DIBAYAR DENGAN:</span><span class="chips">${CONFIG.payableWith.map(x => `<span class="chip soft">${esc(x)}</span>`).join("")}</span></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card inv">
+        <div class="inv-h"><h3>Ringkasan Pesanan</h3><span class="tag" style="font-size:10px">#${esc(o.invoice.split("-").pop())}</span></div>
+        <div class="kv"><span>No. Invoice</span><b>${esc(o.invoice)}<button data-copy="${esc(o.invoice)}" title="Salin">${ic("copy")}</button></b></div>
+        <div class="kv"><span>Paket Stars</span><b><span class="logo" style="width:20px;height:20px;border-radius:4px">${ic("star")}</span>${fmt(o.stars)} Stars Telegram</b></div>
+        <div class="kv"><span>Username Penerima</span><b style="color:var(--primary)">@${esc(o.username)}</b></div>
+        <div class="kv"><span>WhatsApp Kontak</span><b>${esc(maskWA(o.wa))}</b></div>
+        <div class="kv"><span>Metode Pembayaran</span><b>${ic("qr")}${esc(m.name)} Instan</b></div>
+        <div class="kv"><span>Biaya Layanan</span><b>${m.fee ? rp(m.fee) : "Rp 0 (Gratis)"}</b></div>
+        <div class="grand"><b>Total Pembayaran</b><strong>${rp(o.amount)}</strong></div>
+        <button class="btn btn-a w100" id="checkPay">${ic("checkCircle")}Saya Sudah Bayar (Cek Status)</button>
+        <button class="cancel" id="cancelPay">${ic("x")}Batalkan Pesanan</button>
+      </div>
+      <div class="card note-blue"><h4>${ic("info")}Penting untuk Pembeli Tamu</h4>
+        <p>Harap simpan atau tangkap layar (screenshot) No. Invoice <b>#${esc(o.invoice)}</b> sebagai bukti transaksi pembayaran Anda yang sah.</p>
+        <div class="in">${ic("zap")}<span>Stars akan otomatis dikirimkan <b>${CONFIG.deliveryEstimate.toLowerCase()}</b> setelah QRIS terkonfirmasi.</span></div></div>
+      <div class="card help2"><div class="row"><span class="av">${ic("headset")}</span><div><b>Butuh Bantuan Cepat?</b><small>Hubungi admin resmi kami</small></div></div>
+        <a href="${tgLink()}" target="_blank" rel="noopener">${tg()}${ic("ext")}</a></div>
+    </div>
+  </div>
+</div>`;
+};
+
+pages.success = () => {
+  const o = S.order;
+  if (!o || !o.paidAt) { location.hash = "#/katalog"; return ""; }
+  const m = CONFIG.paymentMethods.find(x => x.id === o.method) || CONFIG.paymentMethods[0];
+  const d = new Date(o.paidAt);
+  const when = d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) + ", " +
+               d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(/\./g, ":") + " WIB";
+  const delivered = o.status === "delivered";
+  return `
+<div class="wrap page">
+  <div class="crumb"><a href="#/">Home</a><span>›</span><a href="#/katalog">Buy Stars</a><span>›</span><span>Guest Checkout</span><span>›</span><span class="cur">@${esc(o.username)}</span></div>
+
+  <div class="card ok-head mt16">
+    <div class="between">
+      <div class="row" style="gap:14px;align-items:flex-start"><span class="ok-ic">${ic("check")}</span><div>
+        <h2>Pembayaran Berhasil</h2><p>${delivered ? "Stars sudah terkirim ke akun tujuan." : "Stars sedang dikirim ke akun Anda via Fragment Telegram."}</p></div></div>
+      <div class="ok-badge"><b>${ic("star")}${fmt(o.stars)} Stars</b>• ${rp(o.amount)}</div>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="c">${ic("check")}</span><div><b>1. Pembayaran Diterima</b><span>QRIS terverifikasi otomatis</span></div></div>
+      <div class="step"><span class="c ${delivered ? "" : "wait"}">${delivered ? ic("check") : ic("rotate")}</span><div><b>2. Fragment Relay</b><span>${delivered ? "Transaksi TON terkirim" : "Sedang diproses"}</span></div></div>
+      <div class="step"><span class="c ${delivered ? "" : "soft"}">${ic("check")}</span><div><b>3. Masuk ke Akun</b><a href="https://t.me/${esc(o.username)}" target="_blank" rel="noopener">@${esc(o.username)}</a></div></div>
+    </div>
+  </div>
+
+  <div class="layout succ mt24">
+    <div>
+      <div class="card rcpt">
+        <div class="between"><div><small class="lab">NOMOR INVOICE</small><h3>#${esc(o.invoice)}</h3></div>
+          <button class="btn btn-s" style="font-size:11px;padding:7px 12px" data-copy="${esc(o.invoice)}">${ic("copy")}Salin</button></div>
+        <div class="grid2">
+          <div><small>Waktu Transaksi</small><b>${esc(when)}</b></div>
+          <div><small>Paket Pembelian</small><b>${ic("star")}${fmt(o.stars)} Stars Telegram</b></div>
+          <div><small>Akun Telegram Penerima</small><b class="blue">@${esc(o.username)}</b></div>
+          <div><small>Metode Pembayaran</small><b>${esc(m.name)} Instan</b></div>
+          <div><small>Biaya Layanan</small><b class="green">${m.fee ? rp(m.fee) : "Rp 0 (Gratis)"}</b></div>
+          <div><small>Status Pengiriman</small><b><span class="dot" style="${delivered ? "" : "background:var(--gold)"}"></span>${delivered ? "Terkirim" : "Diproses"}</b></div>
+        </div>
+        <div class="sub">
+          <div class="kv"><span>Subtotal ${fmt(o.stars)} Telegram Stars</span><span>${rp(o.amount - m.fee)}</span></div>
+          <div class="kv"><span>Biaya Layanan</span><span class="g">${rp(m.fee)}</span></div>
+          <div class="grand"><b>Total Pembayaran</b><strong>${rp(o.amount)}</strong></div>
+        </div>
+        <div class="hash"><span>Hash: ${o.txHash ? esc(o.txHash.slice(0, 22)) + "…" : "akan tampil setelah terkirim"}</span>
+          ${o.txHash ? `<a href="https://tonviewer.com/transaction/${esc(o.txHash)}" target="_blank" rel="noopener">Verifikasi di TON Explorer ${ic("ext")}</a>` : ""}</div>
+      </div>
+      <div class="warn"><span class="ic">${ic("bell")}</span><div>
+        <h4>Pemberitahuan Khusus Pembeli Mode Tamu</h4>
+        <p>Karena Anda bertransaksi tanpa login akun, pastikan Anda <b>menyimpan atau tangkap layar (screenshot)</b> struk dan nomor invoice <b>#${esc(o.invoice)}</b> ini sebagai bukti transaksi resmi Anda atau hubungi admin jika membutuhkan bantuan.</p>
+        <small>${ic("lock")}Data checkout tamu hanya dipakai untuk memproses dan membantu pesanan ini.</small></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card sc"><h4>Beli Lagi?</h4><p>Pesan Stars untuk akun lain atau tambah saldo kapan saja tanpa registrasi.</p>
+        <a href="#/katalog" class="btn btn-s w100">${ic("cart")}Beli Stars Lagi</a></div>
+      <div class="card sc"><h4>Jaminan &amp; Bantuan</h4>
+        <ul><li>${ic("shield")}<span><b>100% Non-Custodial:</b> Tidak memerlukan kata sandi atau private account Telegram Anda.</span></li>
+            <li>${ic("rotate")}<span><b>Garansi:</b> Pengiriman gagal? Dana dikembalikan sesuai <a href="#/refund">kebijakan refund</a>.</span></li></ul>
+        <div class="ft"><span>Butuh bantuan?</span><a href="${tgLink()}" target="_blank" rel="noopener">${tg()}</a></div></div>
+    </div>
+  </div>
+</div>`;
+};
+
+pages["cara-kerja"] = () => `
+<section class="ck-hero"><div class="wrap">
+  <div class="crumb"><a href="#/">${ic("home")}Home</a><span>›</span><b>Cara Kerja (Mode Tamu)</b></div>
+  <div class="between">
+    <div><span class="badge-blue">${ic("shieldCheck")}PANDUAN BELANJA MODE TAMU</span>
+      <h1>Beli Telegram Stars Tanpa Ribet Daftar Akun</h1>
+      <p>Proses instan langsung kirim ke akun Telegram tujuan dalam 1–3 menit via QRIS resmi tanpa kata sandi atau registrasi wajib.</p></div>
+    <span class="box-status"><span class="dot"></span>Sistem Otomatis Aktif 24/7</span>
+  </div>
+</div></section>
+
+<section class="ck-sec"><div class="wrap">
+  <div class="eyebrow blue">Alur Pembelian Praktis</div>
+  <h2 class="mt8">4 Langkah Mudah Pengisian Stars</h2>
+  <p class="lead">Selesai dalam sekejap tanpa formulir data pribadi yang panjang.</p>
+  <div class="grid4 mt24">
+    ${[
+      ["01","star","Pilih Paket Stars",`Tersedia mulai dari ${fmt(CONFIG.minStars)} hingga 1.500 Stars dengan tarif transparan tanpa biaya admin tambahan.`,"Nominal",`Mulai ${fmt(CONFIG.minStars)} Stars`,""],
+      ["02","at","Ketik Username","Cukup masukkan @username penerima. Tidak membutuhkan kata sandi atau kode login apapun.","Akses Akun","100% Non-Login",""],
+      ["03","qr","Scan & Bayar QRIS","Gunakan aplikasi mobile banking atau e-wallet pilihan Anda untuk verifikasi instan.","Verifikasi","Realtime Otomatis","b"],
+      ["04","checkCircle","Stars Otomatis Masuk","Sistem mendistribusikan pesanan langsung via Fragment, platform resmi Telegram.","Jalur Transfer","Fragment TON",""],
+    ].map(s => `<div class="card st4"><div class="between"><b>${s[0]}</b>${ic(s[1])}</div><h4>${s[2]}</h4><p>${s[3]}</p><div class="ft"><span>${s[4]}</span><span class="${s[6]}">${s[5]}</span></div></div>`).join("")}
+  </div>
+  <div class="tips mt32">
+    <div class="row"><span class="bulb">${ic("bulb")}</span><div><h4>Tips Belanja Sebagai Tamu</h4>
+      <p>Selalu simpan tangkapan layar (screenshot) layar konfirmasi pembayaran atau catat <b>Nomor Invoice</b> untuk keperluan verifikasi jika terjadi kendala jaringan bank.</p></div></div>
+    <span class="box-status">${ic("globe")}Koneksi Terenkripsi</span>
+  </div>
+</div></section>
+
+<section class="ck-sec center"><div class="wrap">
+  <div class="eyebrow blue" style="justify-content:center">Pilih Sesuai Kenyamanan</div>
+  <h2 class="mt8">Mode Tamu vs Punya Akun</h2>
+  <p class="lead">Kedua opsi sama-sama cepat, aman, dan divalidasi langsung oleh sistem kami.</p>
+  <div class="grid2 mt24" style="text-align:left;gap:20px">
+    <div class="card cmp on">
+      <div class="cmp-h"><div><h4>${ic("user")}Mode Tamu</h4><small>Top-up cepat langsung tanpa akun</small></div><span class="tag">Mode Saat Ini</span></div>
+      <ul><li>${ic("check")}<span><b>Checkout 1-Klik:</b> Cukup username Telegram dan langsung bayar via QRIS.</span></li>
+          <li>${ic("check")}<span><b>Privasi Terjaga:</b> Tidak ada password maupun data pribadi sensitif yang disimpan.</span></li>
+          <li>${ic("info")}<span><b>Pencatatan Mandiri:</b> Simpan tangkapan layar atau nomor invoice pesanan untuk verifikasi.</span></li>
+          <li>${ic("check")}<span><b>Dukungan CS:</b> Bantuan manual tetap tersedia penuh melalui Telegram ${tg()}.</span></li></ul>
+      <a href="#/katalog" class="btn btn-a w100">${ic("cart")}Beli Sebagai Tamu</a>
+    </div>
+    <div class="card cmp">
+      <div class="cmp-h"><div><h4>${ic("checkCircle")}Punya Akun</h4><small>Untuk developer bot &amp; pembeli rutin</small></div><span class="tag" style="background:var(--bg-2);color:var(--ink-2)">Segera Hadir</span></div>
+      <ul><li>${ic("check")}<span><b>Riwayat Transaksi:</b> Catatan terpusat seluruh pesanan sebelumnya di dasbor akun.</span></li>
+          <li>${ic("check")}<span><b>Invoice Otomatis:</b> Download tanda terima PDF formal untuk pembukuan proyek.</span></li>
+          <li>${ic("check")}<span><b>Program Loyalitas:</b> Akses voucher diskon eksklusif bagi pengguna berkala.</span></li>
+          <li>${ic("check")}<span><b>Notifikasi Otomatis:</b> Pemberitahuan status langsung ke Telegram via bot resmi.</span></li></ul>
+      <button class="btn btn-s w100" data-soon>${ic("login")}Masuk Akun ${esc(CONFIG.storeName.split(" ")[0])}</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="ck-sec center sec-band"><div class="wrap">
+  <div class="eyebrow blue" style="justify-content:center">Keamanan Tanpa Kompromi</div>
+  <h2 class="mt8">Jaminan Privasi &amp; Keamanan ${esc(CONFIG.storeName.split(" ")[0])}</h2>
+  <p class="lead">Platform dirancang dengan arsitektur non-intrusif demi kenyamanan privasi Anda.</p>
+  <div class="grid3 mt24" style="text-align:left">
+    <div class="card jam"><span class="ico-box">${ic("eyeOff")}</span><h4>100% Non-Custodial</h4><p>Kami tidak pernah meminta password, PIN, atau OTP akun Telegram Anda. Pengiriman Stars dilakukan resmi dari luar ke username Anda.</p></div>
+    <div class="card jam"><span class="ico-box">${ic("network")}</span><h4>Lewat Fragment Resmi</h4><p>Seluruh pengiriman Stars dilakukan melalui Fragment, platform resmi untuk pembelian Stars dengan TON.</p></div>
+    <div class="card jam"><span class="ico-box">${ic("lock")}</span><h4>Koneksi Terenkripsi</h4><p>Data transaksi tamu dikirim lewat koneksi HTTPS (TLS) dan hanya dipakai untuk memproses pesanan.</p></div>
+  </div>
+</div></section>
+
+<section class="ck-sec"><div class="wrap">
+  <div class="cta">
+    <div><div class="eyebrow blue">${ic("zap")}Proses Otomatis 24 Jam</div>
+      <h2>Siap Mengisi Telegram Stars Anda Sekarang?</h2>
+      <p>Nikmati kemudahan top-up langsung tanpa registrasi akun. Buka aplikasi ${esc(CONFIG.storeName.split(" ")[0])}, pilih nominal, scan QRIS, dan Stars langsung tiba.</p></div>
+    <div class="row"><a href="#/katalog" class="btn btn-a">${ic("cart")}Beli Stars Sekarang (Mode Tamu)</a>
+      <a href="${tgLink()}" target="_blank" rel="noopener" class="btn btn-o">${ic("headset")}Hubungi ${tg()}</a></div>
+  </div>
+</div></section>`;
+
+/* ---------- Halaman legal (dibutuhkan untuk verifikasi payment gateway) ---------- */
+const legalTabs = cur => `<div class="legal-tabs">${[["syarat","Syarat & Ketentuan"],["refund","Kebijakan Refund"],["kontak","Kontak"]]
+  .map(([k, t]) => `<a href="#/${k}" class="${cur === k ? "on" : ""}">${t}</a>`).join("")}</div>`;
+const legalWrap = (cur, title, body) => `
+<div class="wrap page">
+  <div class="crumb"><a href="#/">${ic("home")}Home</a><span>›</span><b>${title}</b></div>
+  <h1 class="page-title">${title}</h1>
+  ${legalTabs(cur)}
+  <div class="card doc mt16">${body}</div>
+</div>`;
+
+pages.syarat = () => legalWrap("syarat", "Syarat & Ketentuan", `
+  <p class="upd">Terakhir diperbarui: ${new Date().toLocaleDateString("id-ID", { day:"numeric", month:"long", year:"numeric" })}</p>
+  <h2>1. Tentang Layanan</h2>
+  <p>${esc(CONFIG.storeName)} menyediakan jasa pembelian Telegram Stars untuk dikirim ke akun Telegram yang Anda tentukan. Pembayaran dilakukan dalam Rupiah melalui payment gateway resmi, lalu kami membeli dan mengirimkan Stars ke username tujuan melalui Fragment.</p>
+  <p>${esc(CONFIG.storeName)} adalah penjual independen dan tidak berafiliasi dengan Telegram.</p>
+  <h2>2. Pemesanan</h2>
+  <ul>
+    <li>Pembeli wajib memasukkan username Telegram penerima dengan benar. Kesalahan penulisan username menjadi tanggung jawab pembeli.</li>
+    <li>Jumlah minimal pembelian adalah ${fmt(CONFIG.minStars)} Stars.</li>
+    <li>Harga yang tampil saat checkout adalah harga final yang harus dibayar.</li>
+    <li>Kode pembayaran berlaku ${CONFIG.paymentExpiryMinutes} menit. Pesanan yang tidak dibayar dalam waktu tersebut otomatis dibatalkan.</li>
+  </ul>
+  <h2>3. Pengiriman</h2>
+  <p>Stars dikirim otomatis setelah pembayaran terverifikasi, umumnya dalam ${CONFIG.deliveryEstimate.toLowerCase()}. Dalam kondisi tertentu (gangguan jaringan TON, Fragment, atau bank) pengiriman bisa lebih lama.</p>
+  <h2>4. Keamanan Akun</h2>
+  <p>Kami tidak pernah meminta kata sandi, kode OTP, atau akses login akun Telegram Anda. Abaikan pihak mana pun yang mengatasnamakan ${esc(CONFIG.storeName)} dan meminta data tersebut.</p>
+  <h2>5. Larangan</h2>
+  <p>Layanan tidak boleh digunakan untuk penipuan, pencucian uang, atau aktivitas yang melanggar hukum maupun ketentuan Telegram. Kami berhak menolak atau membatalkan pesanan yang terindikasi penyalahgunaan.</p>
+  <h2>6. Perubahan</h2>
+  <p>Syarat &amp; ketentuan ini dapat diperbarui sewaktu-waktu. Versi terbaru selalu tersedia di halaman ini.</p>`);
+
+pages.refund = () => legalWrap("refund", "Kebijakan Refund", `
+  <h2>Kapan dana dikembalikan</h2>
+  <ul>
+    <li>Pembayaran sudah berhasil tetapi Stars tidak terkirim dalam 10 menit karena gangguan dari sisi kami.</li>
+    <li>Pesanan gagal diproses oleh sistem (misalnya Fragment menolak transaksi) dan tidak dapat dikirim ulang.</li>
+    <li>Pembayaran ganda untuk satu nomor invoice.</li>
+  </ul>
+  <h2>Kapan dana tidak dapat dikembalikan</h2>
+  <ul>
+    <li>Stars sudah berhasil terkirim ke username yang dimasukkan pembeli, termasuk bila username tersebut salah ketik.</li>
+    <li>Pembeli berubah pikiran setelah Stars terkirim.</li>
+  </ul>
+  <h2>Cara mengajukan refund</h2>
+  <ol>
+    <li>Hubungi kami melalui Telegram <a href="${tgLink()}" target="_blank" rel="noopener">${tg()}</a> atau email <a href="mailto:${esc(CONFIG.supportEmail)}">${esc(CONFIG.supportEmail)}</a>.</li>
+    <li>Sertakan nomor invoice dan bukti pembayaran.</li>
+    <li>Kami memeriksa pengajuan dalam 1×24 jam. Refund yang disetujui dikirim ke rekening atau e-wallet atas nama pembayar dalam 1–3 hari kerja.</li>
+  </ol>`);
+
+pages.kontak = () => legalWrap("kontak", "Kontak", `
+  <p>Ada pertanyaan atau kendala pesanan? Hubungi kami melalui salah satu kanal berikut. Sertakan nomor invoice agar lebih cepat dibantu.</p>
+  <div class="contact-grid">
+    <a href="${tgLink()}" target="_blank" rel="noopener"><small>Telegram</small><b>${tg()}</b></a>
+    <a href="https://wa.me/${esc(CONFIG.supportWhatsApp)}" target="_blank" rel="noopener"><small>WhatsApp</small><b>+${esc(CONFIG.supportWhatsApp)}</b></a>
+    <a href="mailto:${esc(CONFIG.supportEmail)}"><small>Email</small><b>${esc(CONFIG.supportEmail)}</b></a>
+  </div>
+  <h2>Alamat Usaha</h2>
+  <p>${esc(CONFIG.storeName)} — ${esc(CONFIG.businessAddress)}</p>
+  <h2>Jam Layanan</h2>
+  <p>Pemesanan dan pengiriman otomatis 24 jam. Bantuan admin setiap hari pukul 08.00–22.00 WIB.</p>`);
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function maskWA(w) {
+  const s = String(w || "").replace(/[\s-]/g, "");
+  return s.length > 8 ? s.slice(0, 4) + "-xxxx-" + s.slice(-4) : s;
+}
+function pick(stars) {
+  S.stars = stars; save();
+  location.hash = "#/katalog";
+  if (route() === "katalog") render();
+}
+function markField(fieldEl, ok) { fieldEl.classList.toggle("bad", !ok); return ok; }
+
+/* =====================================================================
+   PAGE BINDINGS
+   ===================================================================== */
+const bind = {
+  home() {
+    $("#heroForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const u = cleanUser($("#heroUser").value);
+      if (u && !validUser(u)) return toast("Username tidak valid (5–32 karakter: huruf, angka, underscore).");
+      S.username = u; save();
+      location.hash = "#/katalog";
+    });
+    $$("[data-pick]").forEach(el => el.addEventListener("click", () => pick(+el.dataset.pick)));
+  },
+  katalog() {
+    const upd = () => {
+      $("#sumStars").textContent = fmt(S.stars) + " Stars";
+      $("#sumPrice").textContent = rp(priceFor(S.stars));
+      $$("[data-sel]").forEach(x => x.classList.toggle("sel", +x.dataset.sel === S.stars));
+    };
+    $$("[data-sel]").forEach(el => el.addEventListener("click", () => {
+      S.stars = +el.dataset.sel; save();
+      $("#customStars").value = ""; $("#customPrice").textContent = "";
+      upd();
+    }));
+    $("#customStars").addEventListener("input", e => {
+      const n = Math.floor(+e.target.value);
+      if (n >= CONFIG.minStars && n <= CONFIG.maxStars) {
+        S.stars = n; save(); $("#customPrice").textContent = rp(priceFor(n)); upd();
+      } else $("#customPrice").textContent = e.target.value ? `Min ${fmt(CONFIG.minStars)}` : "";
+    });
+    $$(".seg button").forEach(b => b.addEventListener("click", () => {
+      S.method = b.dataset.m; save();
+      $$(".seg button").forEach(x => x.classList.toggle("on", x === b));
+    }));
+    $("#katForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const u = cleanUser($("#kUser").value);
+      if (!markField($("#fUser"), validUser(u))) return $("#kUser").focus();
+      S.username = u; S.email = $("#kEmail").value.trim(); save();
+      location.hash = "#/order";
+    });
+  },
+  order() {
+    const refreshBtn = () => {
+      const m = CONFIG.paymentMethods.find(x => x.id === S.method);
+      $("#oSubmit").innerHTML = `${ic("lock")}Lanjut ke Pembayaran ${esc(m.name)} (${rp(priceFor(S.stars) + m.fee)})`;
+    };
+    $$(".pm button").forEach(b => b.addEventListener("click", () => {
+      S.method = b.dataset.m; save(); render();
+    }));
+    ["oUser", "oWa", "oNote"].forEach(id => $("#" + id).addEventListener("input", () => {
+      S.username = cleanUser($("#oUser").value); S.wa = $("#oWa").value.trim(); S.note = $("#oNote").value; save();
+    }));
+    refreshBtn();
+    $("#orderForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const u = cleanUser($("#oUser").value), w = $("#oWa").value.trim();
+      const okU = markField($("#oUserF"), validUser(u));
+      const okW = markField($("#oWaF"), validWA(w));
+      if (!okU) return $("#oUser").focus();
+      if (!okW) return $("#oWa").focus();
+      if (!$("#oAgree").checked) return toast("Centang persetujuan syarat & ketentuan dulu.");
+      const btn = $("#oSubmit"); btn.disabled = true; btn.textContent = "Membuat pesanan…";
+      const m = CONFIG.paymentMethods.find(x => x.id === S.method);
+      const amount = priceFor(S.stars) + m.fee;
+      try {
+        const res = await API.createOrder({ stars: S.stars, username: u, whatsapp: w, email: S.email, note: S.note, method: S.method, amount });
+        S.order = { ...res, stars: S.stars, username: u, wa: w, method: S.method, amount: res.amount ?? amount };
+        save(); location.hash = "#/pay";
+      } catch (err) {
+        toast(err.message || "Gagal membuat pesanan, coba lagi.");
+        btn.disabled = false; refreshBtn();
+      }
+    });
+  },
+  pay() {
+    const o = S.order; if (!o) return;
+    const tick = () => {
+      const left = Math.max(0, o.expiresAt - Date.now());
+      const mm = String(Math.floor(left / 60000)).padStart(2, "0"), ss = String(Math.floor(left / 1000) % 60).padStart(2, "0");
+      const el = $("#tLeft"); if (!el) return clearInterval(bind._t);
+      el.textContent = `${mm}:${ss}`;
+      $("#timer").classList.toggle("late", left < 60000);
+      if (!left) { clearInterval(bind._t); $("#waitLine").innerHTML = "Waktu pembayaran habis. Silakan buat pesanan baru."; $("#checkPay").disabled = true; }
+    };
+    clearInterval(bind._t); tick(); bind._t = setInterval(tick, 1000);
+
+    const goPaid = st => {
+      S.order.paidAt = S.order.paidAt || Date.now();
+      S.order.status = st.status; S.order.txHash = st.txHash || null; save();
+      location.hash = "#/success";
+    };
+    // cek status otomatis tiap 5 detik (hanya saat backend aktif)
+    clearInterval(bind._p);
+    if (!CONFIG.demoMode) bind._p = setInterval(async () => {
+      if (route() !== "pay") return clearInterval(bind._p);
+      try { const st = await API.checkStatus(o.invoice); if (["paid", "delivered"].includes(st.status)) { clearInterval(bind._p); goPaid(st); } } catch {}
+    }, 5000);
+
+    $("#checkPay").addEventListener("click", async () => {
+      const b = $("#checkPay"); b.disabled = true; b.textContent = "Mengecek…";
+      try {
+        const st = await API.checkStatus(o.invoice);
+        if (["paid", "delivered"].includes(st.status)) goPaid(st);
+        else { toast("Pembayaran belum terdeteksi. Tunggu sebentar lalu cek lagi."); b.disabled = false; b.innerHTML = `${ic("checkCircle")}Saya Sudah Bayar (Cek Status)`; }
+      } catch { toast("Gagal mengecek status, coba lagi."); b.disabled = false; b.innerHTML = `${ic("checkCircle")}Saya Sudah Bayar (Cek Status)`; }
+    });
+    $("#cancelPay").addEventListener("click", async () => {
+      if (!confirm("Batalkan pesanan ini?")) return;
+      await API.cancel(o.invoice).catch(() => {});
+      S.order = null; save(); clearInterval(bind._t); clearInterval(bind._p);
+      toast("Pesanan dibatalkan."); location.hash = "#/katalog";
+    });
+    $("#guide").addEventListener("click", () => toast("Buka m-banking/e-wallet → Scan QRIS → cek nominal → bayar."));
+    const dl = $("#dlQr");
+    if (dl && o.qrImage) dl.addEventListener("click", () => { const a = document.createElement("a"); a.href = o.qrImage; a.download = `QRIS-${o.invoice}.png`; a.click(); });
+  },
+};
+
+/* =====================================================================
+   ROUTER
+   ===================================================================== */
+const route = () => (location.hash.replace(/^#\/?/, "").split("?")[0] || "home");
+function render() {
+  const r = pages[route()] ? route() : "home";
+  $("#app").innerHTML = pages[r]();
+  $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === r || (a.dataset.nav === "katalog" && ["order", "pay", "success"].includes(r))));
+  bind[r]?.();
+  wireCommon($("#app"));
+  window.scrollTo(0, 0);
+  // Tombol back Telegram
+  const W = window.Telegram?.WebApp;
+  if (W?.initData) r === "home" ? W.BackButton.hide() : W.BackButton.show();
+}
+function wireCommon(root) {
+  $$("[data-soon]", root).forEach(b => b.addEventListener("click", e => { e.preventDefault(); toast("Fitur akun segera hadir. Untuk sekarang, beli sebagai tamu."); }));
+  $$("[data-copy]", root).forEach(b => b.addEventListener("click", e => { e.preventDefault(); copyText(b.dataset.copy); }));
+  $$("[data-ic]", root).forEach(el => { el.innerHTML = ic(el.dataset.ic); });
+}
+window.addEventListener("hashchange", render);
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+(function init() {
+  $$("[data-cfg]").forEach(el => el.textContent = CONFIG[el.dataset.cfg]);
+  $("#yr").textContent = new Date().getFullYear();
+  $("#ftrPay").innerHTML = CONFIG.footerPayments.map(x => `<span class="chip">${esc(x)}</span>`).join("");
+  $("#demoBar").hidden = !CONFIG.demoMode;
+  wireCommon(document);
+
+  // Integrasi Telegram Mini App
+  const W = window.Telegram?.WebApp;
+  if (W && W.initData) {
+    document.body.classList.add("tg");
+    W.ready(); W.expand();
+    try { W.setHeaderColor("#ffffff"); W.setBackgroundColor("#f8f9ff"); } catch {}
+    const u = W.initDataUnsafe?.user;
+    if (u?.username && !S.username) { S.username = u.username; save(); }
+    W.BackButton.onClick(() => history.length > 1 ? history.back() : (location.hash = "#/"));
+  }
+  render();
+})();
+</script>
+</body>
+</html>
