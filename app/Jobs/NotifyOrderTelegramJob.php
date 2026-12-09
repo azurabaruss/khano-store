@@ -66,7 +66,8 @@ class NotifyOrderTelegramJob implements ShouldQueue
             . "Total bayar: <b>{$this->rp($o->amount)}</b>\n"
             . "Dibayar: {$this->time($o->paid_at)}\n"
             . "Terkirim: {$this->time($o->delivered_at ?? now())}\n"
-            . ($o->tx_hash ? "Bukti: <code>{$this->e($o->tx_hash)}</code>\n" : '')
+            // hash simulasi (FAKE-...) tidak ditampilkan, hanya hash transaksi TON asli
+            . ($o->tx_hash && ! str_starts_with($o->tx_hash, 'FAKE') ? "Bukti: <code>{$this->e($o->tx_hash)}</code>\n" : '')
             . "\nRiwayat lengkap: {$url}\n"
             . "Terima kasih sudah belanja di " . $this->e(config('app.name')) . " ⭐";
     }
