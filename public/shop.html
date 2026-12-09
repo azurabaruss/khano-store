@@ -653,6 +653,21 @@ main{min-height:60vh}
 .warn.ok p b{color:#14532d}
 .warn.ok .btn{margin-top:12px;font-size:12px;padding:8px 14px}
 
+/* ---------- Cek username Telegram ---------- */
+#heroUser,#kUser,#oUser,.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,"Roboto Mono",monospace;letter-spacing:.02em}
+.tgcheck{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg-2);font-size:12px}
+.tgcheck .av{width:40px;height:40px;font-size:15px}
+.tgcheck b{display:block;font-size:14px;color:var(--ink)}
+.tgcheck .mono{font-size:13px;color:var(--primary);font-weight:600}
+.tgcheck small{display:block;color:var(--ink-3);margin-top:2px}
+.tgcheck.ok{background:#f0fdf4;border-color:#bbf7d0}
+.tgcheck.bad{background:#fef2f2;border-color:#fecaca;color:var(--red)}
+.tgcheck.bad b{color:var(--red)}
+.tgcheck.warn{background:var(--gold-bg);border-color:var(--gold-line);color:var(--gold-ink)}
+.tgcheck .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:#fff}
+.tgcheck .ic svg{width:18px;height:18px}
+.tgcheck .look{margin-top:6px;font-size:11px;color:var(--gold-ink)}
+
 @media (max-width:960px){
   .layout.login{grid-template-columns:1fr}
 }
@@ -942,6 +957,9 @@ const API = {
   me: () => api("/me"),
   updateMe: name => api("/me", { method: "PATCH", body: JSON.stringify({ name }) }),
   myOrders: params => api("/my/orders?" + new URLSearchParams(params)),
+
+  // ---- Cek username Telegram (ada / tidak) ----
+  lookupUser: u => api("/telegram/lookup?username=" + encodeURIComponent(u)),
 };
 
 /* =====================================================================
@@ -1131,7 +1149,8 @@ pages.order = () => {
         <div class="field" id="oUserF"><label>Username Telegram Penerima <span class="o">Contoh: durov</span></label>
           <div class="inp white"><span class="pre">@</span><input id="oUser" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.username)}"><span title="Username publik di Telegram: Settings → Username" style="color:var(--ink-3);display:flex">${ic("help")}</span></div>
           <div class="hint">Pastikan username akun benar dan privasi mengizinkan penerimaan Stars.</div>
-          <div class="err">Username tidak valid (5–32 karakter: huruf, angka, underscore).</div></div>
+          <div class="err">Username tidak valid (5–32 karakter: huruf, angka, underscore).</div>
+          <div id="oUserCheck" class="tgcheck" hidden></div></div>
         <div class="field mt16" id="oWaF"><label>Nomor WhatsApp <span class="o">Untuk bukti transaksi</span></label>
           <div class="inp white"><span class="pre">${ic("phone")}</span><input id="oWa" type="tel" inputmode="tel" placeholder="081234567890" value="${esc(S.wa)}"></div>
           <div class="err">Nomor WhatsApp tidak valid (contoh: 081234567890).</div></div>
@@ -1388,7 +1407,6 @@ const legalWrap = (cur, title, body) => `
   ${legalTabs(cur)}
   <div class="card doc mt16">${body}</div>
 </div>`;
-
 /* ---------- Login ---------- */
 pages.login = () => `
 <div class="wrap page">
@@ -1668,6 +1686,50 @@ function pick(stars) {
 }
 function markField(fieldEl, ok) { fieldEl.classList.toggle("bad", !ok); return ok; }
 
+/* ---------- Cek username penerima ke Telegram ---------- */
+// Huruf yang mirip satu sama lain: I (i besar) vs l (L kecil), O vs 0, dll.
+function lookalikeNote(u) {
+  const hits = [];
+  const m = c => `<span class="mono" style="font-size:12px">${c}</span>`;
+  if (/I/.test(u)) hits.push(`${m("I")} = huruf i besar`);
+  if (/l/.test(u)) hits.push(`${m("l")} = huruf L kecil`);
+  if (/[O0]/.test(u)) hits.push(`${m("O")} = huruf o besar, ${m("0")} = angka nol`);
+  if (/1/.test(u)) hits.push(`${m("1")} = angka satu`);
+  return hits.length ? `<div class="look">${ic("info")} Perhatikan huruf mirip: ${hits.join(" • ")}</div>` : "";
+}
+function renderUserCheck(box, u, r) {
+  if (!box) return;
+  box.hidden = false;
+  if (!r) {
+    box.className = "tgcheck";
+    box.innerHTML = `<span class="ic"><span class="spin"></span></span><div><b>Mengecek…</b><small>Mencari <span class="mono">@${esc(u)}</span> di Telegram</small></div>`;
+  } else if (r.status === "found") {
+    box.className = "tgcheck ok";
+    box.innerHTML = `${avatar({ name: r.name, username: u, photoUrl: r.photo })}<div style="min-width:0"><b>${esc(r.name)}</b>
+      <span class="mono">@${esc(u)}</span><small>Akun ditemukan. Pastikan nama &amp; foto ini memang akun penerima.</small>${lookalikeNote(u)}</div>`;
+  } else if (r.status === "not_found") {
+    box.className = "tgcheck bad";
+    box.innerHTML = `<span class="ic">${ic("xCircle")}</span><div><b>Username tidak ditemukan</b>
+      <small style="color:inherit"><span class="mono">@${esc(u)}</span> tidak terdaftar di Telegram. Cek lagi ejaannya.</small>${lookalikeNote(u)}</div>`;
+  } else if (r.status === "not_user") {
+    box.className = "tgcheck bad";
+    box.innerHTML = `<span class="ic">${ic("xCircle")}</span><div><b>Bukan akun pengguna</b>
+      <small style="color:inherit"><span class="mono">@${esc(u)}</span> adalah channel, grup, atau bot${r.name ? ` (${esc(r.name)})` : ""}. Stars hanya bisa dikirim ke akun pengguna.</small></div>`;
+  } else {
+    box.className = "tgcheck warn";
+    box.innerHTML = `<span class="ic">${ic("info")}</span><div><b>Belum bisa memverifikasi</b>
+      <small style="color:inherit">Koneksi ke Telegram sedang bermasalah. Pastikan <span class="mono">@${esc(u)}</span> sudah benar sebelum lanjut.</small>${lookalikeNote(u)}</div>`;
+  }
+}
+// Hasil cek disimpan per username supaya tidak bolak-balik ke server
+const USER_CHECK = {};
+async function checkUser(u) {
+  if (USER_CHECK[u]) return USER_CHECK[u];
+  try { USER_CHECK[u] = await API.lookupUser(u); }
+  catch { return { status: "error" }; }   // error tidak disimpan, bisa dicoba lagi
+  return USER_CHECK[u];
+}
+
 /* =====================================================================
    PAGE BINDINGS
    ===================================================================== */
@@ -1690,7 +1752,6 @@ function bindSuccessPolling() {
     } catch {}
   }, 4000);
 }
-
 const bind = {
   home() {
     $("#heroForm").addEventListener("submit", e => {
@@ -1743,6 +1804,20 @@ const bind = {
       S.username = cleanUser($("#oUser").value); S.wa = $("#oWa").value.trim(); S.note = $("#oNote").value; save();
     }));
     refreshBtn();
+
+    // Cek username penerima otomatis (jeda 0,6 detik setelah berhenti mengetik)
+    const box = $("#oUserCheck");
+    const runCheck = async () => {
+      const u = cleanUser($("#oUser").value);
+      if (!validUser(u)) { box.hidden = true; return null; }
+      renderUserCheck(box, u, USER_CHECK[u] || null);
+      const r = await checkUser(u);
+      if (cleanUser($("#oUser").value) === u) renderUserCheck(box, u, r);   // abaikan hasil lama
+      return r;
+    };
+    let ct;
+    $("#oUser").addEventListener("input", () => { clearTimeout(ct); box.hidden = true; ct = setTimeout(runCheck, 600); });
+    if (validUser(cleanUser($("#oUser").value))) runCheck();
     $("#orderForm").addEventListener("submit", async e => {
       e.preventDefault();
       const u = cleanUser($("#oUser").value), w = $("#oWa").value.trim();
@@ -1751,7 +1826,13 @@ const bind = {
       if (!okU) return $("#oUser").focus();
       if (!okW) return $("#oWa").focus();
       if (!$("#oAgree").checked) return toast("Centang persetujuan syarat & ketentuan dulu.");
-      const btn = $("#oSubmit"); btn.disabled = true; btn.textContent = "Membuat pesanan…";
+      const btn = $("#oSubmit"); btn.disabled = true; btn.textContent = "Mengecek username…";
+      const chk = await runCheck();
+      if (chk && (chk.status === "not_found" || chk.status === "not_user")) {
+        toast(chk.status === "not_found" ? "Username penerima tidak ditemukan di Telegram." : "Username itu bukan akun pengguna.");
+        btn.disabled = false; refreshBtn(); $("#oUser").focus(); return;
+      }
+      btn.textContent = "Membuat pesanan…";
       const m = CONFIG.paymentMethods.find(x => x.id === S.method);
       const amount = priceFor(S.stars) + m.fee;
       try {
