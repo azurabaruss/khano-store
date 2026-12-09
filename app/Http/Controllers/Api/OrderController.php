@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\NotifyOrderTelegramJob;
 use App\Jobs\SimulatePaymentJob;
 use App\Models\Order;
 use App\Services\DuitkuService;
@@ -59,7 +60,7 @@ class OrderController extends Controller
         $data = $request->validate([
             'stars'    => ['required', 'integer', 'min:50', 'max:100000'],
             'username' => ['required', 'string', 'regex:/^[A-Za-z][A-Za-z0-9_]{3,31}$/'],
-            'whatsapp' => ['required', 'string', 'regex:/^(\+?62|0)8[0-9]{7,12}$/'],
+            'whatsapp' => ['nullable', 'string', 'regex:/^(\+?62|0)8[0-9]{7,12}$/'],
             'email'    => ['nullable', 'email', 'max:255'],
             'note'     => ['nullable', 'string', 'max:500'],
             'method'   => ['required', 'in:' . implode(',', array_keys(self::METHOD_FEE))],
@@ -90,6 +91,11 @@ class OrderController extends Controller
             $order->update(['status' => 'failed']);
 
             return response()->json(['message' => 'Gagal membuat pembayaran, coba lagi.'], 502);
+        }
+
+        // Pembeli yang login: kirim invoice ke chat Telegram-nya
+        if ($order->user_id) {
+            NotifyOrderTelegramJob::dispatch($order->id, 'created');
         }
 
         // Mode demo: "pembeli virtual" membayar otomatis setelah beberapa detik

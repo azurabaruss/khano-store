@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Jobs\NotifyOrderTelegramJob;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -24,6 +25,22 @@ class Order extends Model
             'paid_at'      => 'datetime',
             'delivered_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Setiap status pesanan berubah, kirim nota ke Telegram pembeli (khusus yang login).
+     * Tidak perlu mengubah SendStarsJob / webhook: cukup lewat event model ini.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (Order $order) {
+            if (! $order->user_id || ! $order->wasChanged('status')) {
+                return;
+            }
+            if (in_array($order->status, ['delivered', 'failed'], true)) {
+                NotifyOrderTelegramJob::dispatch($order->id, $order->status);
+            }
+        });
     }
 
     public function user(): BelongsTo

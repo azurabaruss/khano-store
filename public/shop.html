@@ -1057,7 +1057,6 @@ pages.home = () => `
     <a href="#/login" class="btn btn-s" style="font-size:13px;font-weight:500">Masuk / Buat Akun</a>
   </div>`}
 </div>`;
-
 pages.katalog = () => {
   const price = priceFor(S.stars);
   const inCatalog = allPkgs().some(p => p.stars === S.stars);
@@ -1145,15 +1144,15 @@ pages.order = () => {
       </div>
 
       <div class="card ocard">
-        <div class="ocard-h"><span class="row">${ic("user")}2. Data Penerima &amp; Kontak</span></div>
+        <div class="ocard-h"><span class="row">${ic("user")}2. Data Penerima</span></div>
         <div class="field" id="oUserF"><label>Username Telegram Penerima <span class="o">Contoh: durov</span></label>
           <div class="inp white"><span class="pre">@</span><input id="oUser" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.username)}"><span title="Username publik di Telegram: Settings → Username" style="color:var(--ink-3);display:flex">${ic("help")}</span></div>
           <div class="hint">Pastikan username akun benar dan privasi mengizinkan penerimaan Stars.</div>
           <div class="err">Username tidak valid (5–32 karakter: huruf, angka, underscore).</div>
           <div id="oUserCheck" class="tgcheck" hidden></div></div>
-        <div class="field mt16" id="oWaF"><label>Nomor WhatsApp <span class="o">Untuk bukti transaksi</span></label>
-          <div class="inp white"><span class="pre">${ic("phone")}</span><input id="oWa" type="tel" inputmode="tel" placeholder="081234567890" value="${esc(S.wa)}"></div>
-          <div class="err">Nomor WhatsApp tidak valid (contoh: 081234567890).</div></div>
+        <div class="note-box" style="margin-top:16px">${ic(isMember() ? "tgPlane" : "info")}<span>${isMember()
+          ? `<b>Nota otomatis ke Telegram.</b> Invoice dan nota pesanan dikirim ke chat Telegram ${meTag()} lewat bot <b>@${esc(CONFIG.telegramLoginBot)}</b>.`
+          : `<b>Mode tamu:</b> simpan nomor invoice setelah checkout sebagai bukti. Ingin nota dikirim otomatis ke Telegram? <a href="#/login">Masuk via Telegram</a>.`}</span></div>
         <div class="field mt16"><label>Catatan <span class="o" style="margin-right:auto;margin-left:4px">(Opsional)</span></label>
           <div class="inp white"><textarea id="oNote" placeholder="Pesan khusus atau keterangan pesanan jika ada">${esc(S.note)}</textarea></div></div>
       </div>
@@ -1232,7 +1231,7 @@ pages.pay = () => {
         <div class="kv"><span>No. Invoice</span><b>${esc(o.invoice)}<button data-copy="${esc(o.invoice)}" title="Salin">${ic("copy")}</button></b></div>
         <div class="kv"><span>Paket Stars</span><b><span class="logo" style="width:20px;height:20px;border-radius:4px">${ic("star")}</span>${fmt(o.stars)} Stars Telegram</b></div>
         <div class="kv"><span>Username Penerima</span><b style="color:var(--primary)">@${esc(o.username)}</b></div>
-        <div class="kv"><span>WhatsApp Kontak</span><b>${esc(maskWA(o.wa))}</b></div>
+        <div class="kv"><span>Nota Pesanan</span><b>${isMember() ? "Chat Telegram " + meTag() : "Simpan No. Invoice"}</b></div>
         <div class="kv"><span>Metode Pembayaran</span><b>${ic("qr")}${esc(m.name)} Instan</b></div>
         <div class="kv"><span>Biaya Layanan</span><b>${m.fee ? rp(m.fee) : "Rp 0 (Gratis)"}</b></div>
         <div class="grand"><b>Total Pembayaran</b><strong>${rp(o.amount)}</strong></div>
@@ -1800,8 +1799,8 @@ const bind = {
     $$(".pm button").forEach(b => b.addEventListener("click", () => {
       S.method = b.dataset.m; save(); render();
     }));
-    ["oUser", "oWa", "oNote"].forEach(id => $("#" + id).addEventListener("input", () => {
-      S.username = cleanUser($("#oUser").value); S.wa = $("#oWa").value.trim(); S.note = $("#oNote").value; save();
+    ["oUser", "oNote"].forEach(id => $("#" + id).addEventListener("input", () => {
+      S.username = cleanUser($("#oUser").value); S.note = $("#oNote").value; save();
     }));
     refreshBtn();
 
@@ -1820,11 +1819,8 @@ const bind = {
     if (validUser(cleanUser($("#oUser").value))) runCheck();
     $("#orderForm").addEventListener("submit", async e => {
       e.preventDefault();
-      const u = cleanUser($("#oUser").value), w = $("#oWa").value.trim();
-      const okU = markField($("#oUserF"), validUser(u));
-      const okW = markField($("#oWaF"), validWA(w));
-      if (!okU) return $("#oUser").focus();
-      if (!okW) return $("#oWa").focus();
+      const u = cleanUser($("#oUser").value);
+      if (!markField($("#oUserF"), validUser(u))) return $("#oUser").focus();
       if (!$("#oAgree").checked) return toast("Centang persetujuan syarat & ketentuan dulu.");
       const btn = $("#oSubmit"); btn.disabled = true; btn.textContent = "Mengecek username…";
       const chk = await runCheck();
@@ -1836,8 +1832,8 @@ const bind = {
       const m = CONFIG.paymentMethods.find(x => x.id === S.method);
       const amount = priceFor(S.stars) + m.fee;
       try {
-        const res = await API.createOrder({ stars: S.stars, username: u, whatsapp: w, email: S.email, note: S.note, method: S.method, amount });
-        S.order = { ...res, qrImage: res.qrImage || qrToImage(res.qrString), stars: S.stars, username: u, wa: w, method: S.method, amount: res.amount ?? amount };
+        const res = await API.createOrder({ stars: S.stars, username: u, email: S.email, note: S.note, method: S.method, amount });
+        S.order = { ...res, qrImage: res.qrImage || qrToImage(res.qrString), stars: S.stars, username: u, method: S.method, amount: res.amount ?? amount };
         save(); location.hash = "#/pay";
       } catch (err) {
         toast(err.message || "Gagal membuat pesanan, coba lagi.");
