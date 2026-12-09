@@ -61,7 +61,7 @@ class AccountController extends Controller
                 $invoice = ltrim($q, '#');
                 $nominal = preg_replace('/\D/', '', $q);   // "Rp 72.500" -> "72500"
                 $query->where(function ($w) use ($invoice, $nominal) {
-                    $w->where('invoice', 'like', '%' . $invoice . '%');
+                                        $w->whereRaw('UPPER(invoice) LIKE ?', ['%' . strtoupper($invoice) . '%']);
                     if ($nominal !== '') {
                         $w->orWhere('amount', (int) $nominal);
                     }
