@@ -1057,6 +1057,7 @@ pages.home = () => `
     <a href="#/login" class="btn btn-s" style="font-size:13px;font-weight:500">Masuk / Buat Akun</a>
   </div>`}
 </div>`;
+
 pages.katalog = () => {
   const price = priceFor(S.stars);
   const inCatalog = allPkgs().some(p => p.stars === S.stars);
@@ -1105,8 +1106,6 @@ pages.katalog = () => {
         <div class="field mt16" id="fUser"><label>Username Telegram <span class="req">*</span></label>
           <div class="inp"><span class="pre">@</span><input id="kUser" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.username)}"></div>
           <div class="err">Username tidak valid (5–32 karakter: huruf, angka, underscore).</div></div>
-        <div class="field mt16"><label>Email Penerima Nota <span class="o">Opsional</span></label>
-          <div class="inp"><input id="kEmail" type="email" placeholder="nama@email.com" value="${esc(S.email)}"></div></div>
         <div class="field mt16"><label>Metode Pembayaran</label>
           <div class="seg">${CONFIG.paymentMethods.slice(0, 2).map(m => `<button type="button" data-m="${m.id}" class="${S.method === m.id ? "on" : ""}" ${m.enabled ? "" : "disabled title='Segera hadir'"}>${esc(m.name)}</button>`).join("")}</div></div>
         <button class="btn btn-p w100 mt24" type="submit">${ic("lock")}Lanjut ke Pembayaran</button>
@@ -1153,8 +1152,6 @@ pages.order = () => {
         <div class="note-box" style="margin-top:16px">${ic(isMember() ? "tgPlane" : "info")}<span>${isMember()
           ? `<b>Nota otomatis ke Telegram.</b> Invoice dan nota pesanan dikirim ke chat Telegram ${meTag()} lewat bot <b>@${esc(CONFIG.telegramLoginBot)}</b>.`
           : `<b>Mode tamu:</b> simpan nomor invoice setelah checkout sebagai bukti. Ingin nota dikirim otomatis ke Telegram? <a href="#/login">Masuk via Telegram</a>.`}</span></div>
-        <div class="field mt16"><label>Catatan <span class="o" style="margin-right:auto;margin-left:4px">(Opsional)</span></label>
-          <div class="inp white"><textarea id="oNote" placeholder="Pesan khusus atau keterangan pesanan jika ada">${esc(S.note)}</textarea></div></div>
       </div>
 
       <div class="card ocard">
@@ -1787,7 +1784,7 @@ const bind = {
       e.preventDefault();
       const u = cleanUser($("#kUser").value);
       if (!markField($("#fUser"), validUser(u))) return $("#kUser").focus();
-      S.username = u; S.email = $("#kEmail").value.trim(); save();
+      S.username = u; save();
       location.hash = "#/order";
     });
   },
@@ -1799,9 +1796,7 @@ const bind = {
     $$(".pm button").forEach(b => b.addEventListener("click", () => {
       S.method = b.dataset.m; save(); render();
     }));
-    ["oUser", "oNote"].forEach(id => $("#" + id).addEventListener("input", () => {
-      S.username = cleanUser($("#oUser").value); S.note = $("#oNote").value; save();
-    }));
+    $("#oUser").addEventListener("input", () => { S.username = cleanUser($("#oUser").value); save(); });
     refreshBtn();
 
     // Cek username penerima otomatis (jeda 0,6 detik setelah berhenti mengetik)
@@ -1832,7 +1827,7 @@ const bind = {
       const m = CONFIG.paymentMethods.find(x => x.id === S.method);
       const amount = priceFor(S.stars) + m.fee;
       try {
-        const res = await API.createOrder({ stars: S.stars, username: u, email: S.email, note: S.note, method: S.method, amount });
+        const res = await API.createOrder({ stars: S.stars, username: u, method: S.method, amount });
         S.order = { ...res, qrImage: res.qrImage || qrToImage(res.qrString), stars: S.stars, username: u, method: S.method, amount: res.amount ?? amount };
         save(); location.hash = "#/pay";
       } catch (err) {
