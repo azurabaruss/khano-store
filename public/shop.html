@@ -506,6 +506,7 @@ main{min-height:60vh}
 .ico-sq svg{width:18px;height:18px}
 .blue-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--ink);background:var(--bg-4);padding:4px 10px;border-radius:999px}
 .blue-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+
 /* ---------- Login ---------- */
 .layout.login{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
 .lg-main{padding:36px;position:relative;overflow:hidden}
@@ -645,6 +646,12 @@ main{min-height:60vh}
 .pf-sec .inp input[readonly]{color:var(--ink-2)}
 .btn-red{background:#fef2f2;color:var(--red)}
 .btn-red:hover{background:#fee2e2}
+.warn.ok{background:#f0fdf4;border-color:#bbf7d0}
+.warn.ok .ic{background:var(--green-bg);color:var(--green)}
+.warn.ok h4{color:#14532d}
+.warn.ok p{color:#166534}
+.warn.ok p b{color:#14532d}
+.warn.ok .btn{margin-top:12px;font-size:12px;padding:8px 14px}
 
 @media (max-width:960px){
   .layout.login{grid-template-columns:1fr}
@@ -741,8 +748,8 @@ const CONFIG = {
   apiBase: "/api",                         // endpoint backend kamu (create order, cek status)
   // Login Telegram: isi sesuai bot dari @BotFather.
   // telegramBotId = angka di depan tanda ":" pada token bot (BUKAN token lengkap!)
-    telegramBotId: 9010282069,
-  telegramLoginBot: "Auto_khanobot",      // username bot tanpa @
+  telegramBotId: 9010282069,
+  telegramLoginBot: "Auto_khanobot",       // username bot tanpa @
 
   // Paket di katalog. price = total rupiah.
   groups: [
@@ -952,6 +959,9 @@ const avatar = (u, cls = "av") => `<span class="${cls}">${u?.photoUrl
   : initial(u)}${cls.includes("lg") ? `<span class="ok">${ic("check")}</span>` : ""}</span>`;
 const fmtDate = ms => new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(ms)).replace(/\./g, ":") + " WIB";
 const isFakeHash = h => !h || String(h).startsWith("FAKE");
+const isMember = () => !!(loggedIn() && AUTH.user);      // sedang login?
+const meTag = () => "@" + esc(AUTH.user?.username || ""); // @username yang login
+const checkoutLabel = () => isMember() ? "Checkout" : "Guest Checkout";
 
 /* Tampilkan/sembunyikan elemen header sesuai status login */
 function renderAuthUI() {
@@ -984,7 +994,9 @@ pages.home = () => `
       <label class="inp"><span class="pre">@</span><input id="heroUser" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.username)}"></label>
       <button class="btn btn-p" type="submit">${ic("arrowR")}Lanjut Order</button>
     </form>
-    <small>Sudah punya akun? <a href="#/login">Masuk</a></small>
+    ${isMember()
+      ? `<small>Masuk sebagai <a href="#/profil">${meTag()}</a> • <a href="#/riwayat">Lihat riwayat</a></small>`
+      : `<small>Sudah punya akun? <a href="#/login">Masuk</a></small>`}
   </section>
 
   <div class="grid3 mt40">
@@ -1011,13 +1023,21 @@ pages.home = () => `
     </div>
   </section>
 
+  ${isMember() ? `
+  <div class="card guest-box mt32">
+    <div class="row" style="align-items:flex-start">${ic("checkCircle")}<div>
+      <b style="font-size:13px">Akun Terdaftar Aktif (${meTag()})</b>
+      <p>Semua pesanan yang Anda buat tercatat otomatis di Riwayat Transaksi akun Anda, lengkap dengan statusnya.</p>
+    </div></div>
+    <a href="#/riwayat" class="btn btn-s" style="font-size:13px;font-weight:500">${ic("receipt")}Lihat Riwayat</a>
+  </div>` : `
   <div class="card guest-box mt32">
     <div class="row" style="align-items:flex-start">${ic("info")}<div>
       <b style="font-size:13px">Tamu vs Akun Terdaftar</b>
-      <p><b>Tamu:</b> Struk instan via tautan invoice &amp; Stars dikirim langsung ke username.<br><b>Akun Terdaftar:</b> Riwayat transaksi tersimpan rapi dan kuitansi unduhan PDF.</p>
+      <p><b>Tamu:</b> Struk instan via tautan invoice &amp; Stars dikirim langsung ke username.<br><b>Akun Terdaftar:</b> Riwayat transaksi tersimpan rapi dan bisa diunduh (CSV).</p>
     </div></div>
     <a href="#/login" class="btn btn-s" style="font-size:13px;font-weight:500">Masuk / Buat Akun</a>
-  </div>
+  </div>`}
 </div>`;
 
 pages.katalog = () => {
@@ -1062,7 +1082,7 @@ pages.katalog = () => {
     </div>
 
     <aside class="card sum sticky">
-      <div class="sum-h"><b>Ringkasan Pesanan</b><span>Mode Tamu</span></div>
+      <div class="sum-h"><b>Ringkasan Pesanan</b><span>${isMember() ? meTag() : "Mode Tamu"}</span></div>
       <div class="tot"><div><small>Paket Terpilih</small><b id="sumStars">${fmt(S.stars)} Stars</b></div><div style="text-align:right"><small>Total Bayar</small><strong id="sumPrice">${rp(price)}</strong></div></div>
       <form id="katForm" novalidate>
         <div class="field mt16" id="fUser"><label>Username Telegram <span class="req">*</span></label>
@@ -1081,14 +1101,17 @@ pages.katalog = () => {
 };
 
 pages.order = () => {
+  if (isMember() && !S.username) { S.username = AUTH.user.username; save(); }  // isi otomatis dari akun
   const price = priceFor(S.stars);
   const m = CONFIG.paymentMethods.find(x => x.id === S.method) || CONFIG.paymentMethods[0];
   const total = price + m.fee;
   return `
 <div class="wrap page">
   <div class="between">
-    <div class="crumb"><span>/</span><a href="#/katalog">Buy Stars</a><span>/</span><b>Guest Checkout</b></div>
-    <span class="status" style="font-size:11px;font-weight:600;color:var(--ink)"><span class="dot gold"></span>Guest Mode • Tanpa Registrasi</span>
+    <div class="crumb"><span>/</span><a href="#/katalog">Buy Stars</a><span>/</span><b>${checkoutLabel()}</b></div>
+    ${isMember()
+      ? `<span class="status" style="font-size:11px;font-weight:600;color:var(--ink)"><span class="dot"></span>Masuk sebagai ${meTag()} • Tersimpan di Riwayat</span>`
+      : `<span class="status" style="font-size:11px;font-weight:600;color:var(--ink)"><span class="dot gold"></span>Guest Mode • Tanpa Registrasi</span>`}
   </div>
   <div class="between" style="align-items:flex-end">
     <div><h1 class="page-title">Buat Pesanan</h1><p class="page-sub">Stars dikirim langsung ke username Telegram tujuan setelah pembayaran diverifikasi.</p></div>
@@ -1135,7 +1158,7 @@ pages.order = () => {
 
     <div style="display:flex;flex-direction:column;gap:16px" class="sticky">
       <div class="card rs">
-        <div class="rs-h"><h3>${ic("receipt")}Ringkasan Pesanan</h3><small>#ORD-GUEST</small></div>
+        <div class="rs-h"><h3>${ic("receipt")}Ringkasan Pesanan</h3><small>${isMember() ? "#ORD-AKUN" : "#ORD-GUEST"}</small></div>
         <div class="kv" style="font-size:13px;color:var(--ink)"><span>${fmt(S.stars)} Telegram Stars</span><b>${rp(price)}</b></div>
         <div class="kv"><span>Biaya Layanan</span>${m.fee ? `<b>${rp(m.fee)}</b>` : `<span class="free">Rp 0 (Bebas Biaya)</span>`}</div>
         <div class="kv"><span>Estimasi Pengiriman</span><b>${CONFIG.deliveryEstimate}</b></div>
@@ -1158,11 +1181,11 @@ pages.pay = () => {
     : `<span>${CONFIG.demoMode ? "QR QRIS dari payment gateway akan tampil di sini (mode demo)." : "Memuat QR…"}</span>`;
   return `
 <div class="wrap page">
-  <div class="crumb"><a href="#/">${ic("home")}Home</a><span>/</span><a href="#/katalog">Buy Stars</a><span>/</span><span>Guest Checkout</span><span>/</span><span class="cur">QRIS #${esc(o.invoice)}</span></div>
+  <div class="crumb"><a href="#/">${ic("home")}Home</a><span>/</span><a href="#/katalog">Buy Stars</a><span>/</span><span>${checkoutLabel()}</span><span>/</span><span class="cur">QRIS #${esc(o.invoice)}</span></div>
 
   <div class="card pay-head mt16">
     <div class="row"><span class="ico-box">${ic("qr")}</span><div>
-      <h2>Menunggu Pembayaran <span class="pill"><span class="dot"></span>Mode Tamu</span></h2>
+      <h2>Menunggu Pembayaran <span class="pill"><span class="dot"></span>${isMember() ? meTag() : "Mode Tamu"}</span></h2>
       <p>Pindai kode QRIS di bawah menggunakan mobile banking atau aplikasi dompet digital Anda.</p></div></div>
     <div class="timer" id="timer"><div><small>SISA WAKTU BAYAR</small><b id="tLeft">--:--</b></div>${ic("timer")}</div>
   </div>
@@ -1197,8 +1220,11 @@ pages.pay = () => {
         <button class="btn btn-a w100" id="checkPay">${ic("checkCircle")}Saya Sudah Bayar (Cek Status)</button>
         <button class="cancel" id="cancelPay">${ic("x")}Batalkan Pesanan</button>
       </div>
-      <div class="card note-blue"><h4>${ic("info")}Penting untuk Pembeli Tamu</h4>
-        <p>Harap simpan atau tangkap layar (screenshot) No. Invoice <b>#${esc(o.invoice)}</b> sebagai bukti transaksi pembayaran Anda yang sah.</p>
+      <div class="card note-blue">${isMember()
+        ? `<h4>${ic("checkCircle")}Tersimpan di Akun Anda</h4>
+        <p>Pesanan <b>#${esc(o.invoice)}</b> otomatis tercatat di <a href="#/riwayat">Riwayat Transaksi</a> akun ${meTag()}. Anda tidak perlu menyimpan screenshot.</p>`
+        : `<h4>${ic("info")}Penting untuk Pembeli Tamu</h4>
+        <p>Harap simpan atau tangkap layar (screenshot) No. Invoice <b>#${esc(o.invoice)}</b> sebagai bukti transaksi pembayaran Anda yang sah.</p>`}
         <div class="in">${ic("zap")}<span>Stars akan otomatis dikirimkan <b>${CONFIG.deliveryEstimate.toLowerCase()}</b> setelah QRIS terkonfirmasi.</span></div></div>
       <div class="card help2"><div class="row"><span class="av">${ic("headset")}</span><div><b>Butuh Bantuan Cepat?</b><small>Hubungi admin resmi kami</small></div></div>
         <a href="${tgLink()}" target="_blank" rel="noopener">${tg()}${ic("ext")}</a></div>
@@ -1219,7 +1245,7 @@ pages.success = () => {
   const realHash = o.txHash && !String(o.txHash).startsWith("FAKE");
   return `
 <div class="wrap page">
-  <div class="crumb"><a href="#/">Home</a><span>›</span><a href="#/katalog">Buy Stars</a><span>›</span><span>Guest Checkout</span><span>›</span><span class="cur">@${esc(o.username)}</span></div>
+  <div class="crumb"><a href="#/">Home</a><span>›</span><a href="#/katalog">Buy Stars</a><span>›</span><span>${checkoutLabel()}</span><span>›</span><span class="cur">@${esc(o.username)}</span></div>
 
   <div class="card ok-head mt16">
     <div class="between">
@@ -1255,13 +1281,16 @@ pages.success = () => {
         <div class="hash"><span>Hash: ${o.txHash ? esc(o.txHash.slice(0, 22)) + "…" : "akan tampil setelah terkirim"}</span>
           ${realHash ? `<a href="https://tonviewer.com/transaction/${esc(o.txHash)}" target="_blank" rel="noopener">Verifikasi di TON Explorer ${ic("ext")}</a>` : ""}</div>
       </div>
-      <div class="warn"><span class="ic">${ic("bell")}</span><div>
+      ${isMember() ? `<div class="warn ok"><span class="ic">${ic("checkCircle")}</span><div>
+        <h4>Struk Tersimpan di Akun Anda</h4>
+        <p>Transaksi <b>#${esc(o.invoice)}</b> sudah tercatat di Riwayat Transaksi akun <b>${meTag()}</b>. Status pengiriman dan bukti transaksi bisa dilihat kapan saja dari sana.</p>
+        <a href="#/riwayat" class="btn btn-s">${ic("receipt")}Lihat Riwayat Transaksi</a></div></div>` : `<div class="warn"><span class="ic">${ic("bell")}</span><div>
         <h4>Pemberitahuan Khusus Pembeli Mode Tamu</h4>
         <p>Karena Anda bertransaksi tanpa login akun, pastikan Anda <b>menyimpan atau tangkap layar (screenshot)</b> struk dan nomor invoice <b>#${esc(o.invoice)}</b> ini sebagai bukti transaksi resmi Anda atau hubungi admin jika membutuhkan bantuan.</p>
-        <small>${ic("lock")}Data checkout tamu hanya dipakai untuk memproses dan membantu pesanan ini.</small></div></div>
+        <small>${ic("lock")}Data checkout tamu hanya dipakai untuk memproses dan membantu pesanan ini.</small></div></div>`}
     </div>
     <div style="display:flex;flex-direction:column;gap:16px">
-      <div class="card sc"><h4>Beli Lagi?</h4><p>Pesan Stars untuk akun lain atau tambah saldo kapan saja tanpa registrasi.</p>
+      <div class="card sc"><h4>Beli Lagi?</h4><p>${isMember() ? "Pesan Stars untuk akun lain atau tambah saldo kapan saja." : "Pesan Stars untuk akun lain atau tambah saldo kapan saja tanpa registrasi."}</p>
         <a href="#/katalog" class="btn btn-s w100">${ic("cart")}Beli Stars Lagi</a></div>
       <div class="card sc"><h4>Jaminan &amp; Bantuan</h4>
         <ul><li>${ic("shield")}<span><b>100% Non-Custodial:</b> Tidak memerlukan kata sandi atau private account Telegram Anda.</span></li>
@@ -1307,21 +1336,23 @@ pages["cara-kerja"] = () => `
   <h2 class="mt8">Mode Tamu vs Punya Akun</h2>
   <p class="lead">Kedua opsi sama-sama cepat, aman, dan divalidasi langsung oleh sistem kami.</p>
   <div class="grid2 mt24" style="text-align:left;gap:20px">
-    <div class="card cmp on">
-      <div class="cmp-h"><div><h4>${ic("user")}Mode Tamu</h4><small>Top-up cepat langsung tanpa akun</small></div><span class="tag">Mode Saat Ini</span></div>
+    <div class="card cmp ${isMember() ? "" : "on"}">
+      <div class="cmp-h"><div><h4>${ic("user")}Mode Tamu</h4><small>Top-up cepat langsung tanpa akun</small></div>${isMember() ? `<span class="tag" style="background:var(--bg-2);color:var(--ink-2)">Tanpa Login</span>` : `<span class="tag">Mode Saat Ini</span>`}</div>
       <ul><li>${ic("check")}<span><b>Checkout 1-Klik:</b> Cukup username Telegram dan langsung bayar via QRIS.</span></li>
           <li>${ic("check")}<span><b>Privasi Terjaga:</b> Tidak ada password maupun data pribadi sensitif yang disimpan.</span></li>
           <li>${ic("info")}<span><b>Pencatatan Mandiri:</b> Simpan tangkapan layar atau nomor invoice pesanan untuk verifikasi.</span></li>
           <li>${ic("check")}<span><b>Dukungan CS:</b> Bantuan manual tetap tersedia penuh melalui Telegram ${tg()}.</span></li></ul>
       <a href="#/katalog" class="btn btn-a w100">${ic("cart")}Beli Sebagai Tamu</a>
     </div>
-    <div class="card cmp">
-      <div class="cmp-h"><div><h4>${ic("checkCircle")}Punya Akun</h4><small>Untuk developer bot &amp; pembeli rutin</small></div><span class="tag" style="background:var(--bg-2);color:var(--ink-2)">Login Telegram</span></div>
+    <div class="card cmp ${isMember() ? "on" : ""}">
+      <div class="cmp-h"><div><h4>${ic("checkCircle")}Punya Akun</h4><small>Untuk developer bot &amp; pembeli rutin</small></div>${isMember() ? `<span class="tag">Mode Saat Ini</span>` : `<span class="tag" style="background:var(--bg-2);color:var(--ink-2)">Login Telegram</span>`}</div>
       <ul><li>${ic("check")}<span><b>Riwayat Transaksi:</b> Catatan terpusat seluruh pesanan sebelumnya di dasbor akun.</span></li>
           <li>${ic("check")}<span><b>Unduh Riwayat:</b> Ekspor daftar pesanan ke file CSV untuk pembukuan proyek.</span></li>
           <li>${ic("check")}<span><b>Isi Otomatis:</b> Username Telegram terisi sendiri saat membuat pesanan.</span></li>
           <li>${ic("check")}<span><b>Tanpa Password:</b> Masuk langsung memakai akun Telegram, diverifikasi server Telegram.</span></li></ul>
-      <a href="#/login" class="btn btn-s w100">${ic("login")}Masuk Akun ${esc(CONFIG.storeName.split(" ")[0])}</a>
+      ${isMember()
+        ? `<a href="#/riwayat" class="btn btn-s w100">${ic("receipt")}Lihat Riwayat Transaksi</a>`
+        : `<a href="#/login" class="btn btn-s w100">${ic("login")}Masuk Akun ${esc(CONFIG.storeName.split(" ")[0])}</a>`}
     </div>
   </div>
 </div></section>
