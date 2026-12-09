@@ -68,6 +68,7 @@ class OrderController extends Controller
         $amount = $this->priceFor($data['stars']) + self::METHOD_FEE[$data['method']];
 
         $order = Order::create([
+            'user_id' => $request->user('sanctum')?->id,
             ...$data,
             'invoice'    => Order::generateInvoice(),
             'amount'     => $amount,

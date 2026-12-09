@@ -3,20 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Order extends Model
 {
-    // Kolom yang boleh diisi lewat Order::create([...])
     protected $fillable = [
-        'invoice', 'stars', 'username', 'whatsapp', 'email', 'note',
-        'method', 'amount', 'status', 'payment_reference', 'qr_string',
-        'tx_hash', 'expires_at', 'paid_at', 'delivered_at',
+        'user_id', 'invoice', 'stars', 'username', 'whatsapp', 'email', 'note', 'method', 'amount',
+        'status', 'payment_reference', 'qr_string', 'tx_hash',
+        'expires_at', 'paid_at', 'delivered_at',
     ];
 
-    // Kolom yang tidak ikut terkirim saat model diubah jadi JSON (data sensitif/tidak perlu)
     protected $hidden = ['whatsapp', 'email', 'note'];
 
-    // Konversi tipe otomatis saat dibaca dari database
     protected function casts(): array
     {
         return [
@@ -28,7 +26,11 @@ class Order extends Model
         ];
     }
 
-    // Membuat nomor invoice unik, contoh: KS-20261202-4950
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public static function generateInvoice(): string
     {
         do {
@@ -36,5 +38,20 @@ class Order extends Model
         } while (self::where('invoice', $invoice)->exists());
 
         return $invoice;
+    }
+
+    /** Bentuk data untuk halaman Riwayat Transaksi */
+    public function toHistory(): array
+    {
+        return [
+            'invoice'   => $this->invoice,
+            'stars'     => $this->stars,
+            'username'  => $this->username,
+            'method'    => $this->method,
+            'amount'    => $this->amount,
+            'status'    => $this->status,
+            'txHash'    => $this->tx_hash,
+            'createdAt' => $this->created_at->getTimestampMs(),
+        ];
     }
 }

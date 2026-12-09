@@ -52,4 +52,9 @@ return [
         'fragment' => [
         'mode' => env('FRAGMENT_MODE', 'fake'),
     ],
+
+        'telegram' => [
+        'bot_token'    => env('TELEGRAM_BOT_TOKEN'),
+        'bot_username' => env('TELEGRAM_BOT_USERNAME'),
+    ],
 ];

@@ -1,15 +1,26 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DuitkuWebhookController;
+use App\Http\Controllers\Api\OrderController;
+use Illuminate\Support\Facades\Route;
 
-Route::post('/webhook/duitku', DuitkuWebhookController::class);
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
+// ---- Pesanan (boleh tanpa login) ----
 Route::post('/orders', [OrderController::class, 'store']);
 Route::get('/orders/{invoice}', [OrderController::class, 'show']);
 Route::post('/orders/{invoice}/cancel', [OrderController::class, 'cancel']);
+
+// ---- Callback payment gateway ----
+Route::post('/webhook/duitku', DuitkuWebhookController::class);
+
+// ---- Login Telegram (dibatasi 10x per menit per IP) ----
+Route::post('/auth/telegram', [AuthController::class, 'telegram'])->middleware('throttle:10,1');
+
+// ---- Wajib login (header Authorization: Bearer <token>) ----
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AccountController::class, 'me']);
+    Route::patch('/me', [AccountController::class, 'update']);
+    Route::get('/my/orders', [AccountController::class, 'orders']);
+});
