@@ -6,6 +6,18 @@ info:
 http:
   method: POST
   url: http://khano-store.test/api/orders
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |
+      {
+        "stars": 500,
+        "username": "jiawwei",
+        "whatsapp": "081234567890",
+        "method": "qris"
+      }
   auth: inherit
 
 settings:

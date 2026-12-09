@@ -5,7 +5,22 @@ info:
 
 http:
   method: POST
-  url: http://khano-store.test/api/webhook/duitku
+  url: https://sureness-keenness-partition.ngrok-free.dev/api/webhook/duitku
+  body:
+    type: form-urlencoded
+    data:
+      - name: merchantCode
+        value: DS38935
+      - name: amount
+        value: "15000"
+      - name: merchantOrderId
+        value: KS-20261202-8428
+      - name: resultCode
+        value: "00"
+      - name: reference
+        value: TESTREF123
+      - name: signature
+        value: 932bc1e4020488d6a8f907d5e2af5904
   auth: inherit
 
 settings:

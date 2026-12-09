@@ -43,6 +43,10 @@ return [
         'qris_method'    => env('DUITKU_QRIS_METHOD', 'SP'),
         'callback_url'   => env('DUITKU_CALLBACK_URL'),
         'fallback_email' => env('DUITKU_FALLBACK_EMAIL'),
+        'demo_auto_pay'       => env('DEMO_AUTO_PAY', false),
+        'demo_auto_pay_delay' => (int) env('DEMO_AUTO_PAY_DELAY', 10),
+
+        
     ],
     
         'fragment' => [

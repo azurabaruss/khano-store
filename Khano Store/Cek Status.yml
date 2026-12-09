@@ -6,6 +6,9 @@ info:
 http:
   method: GET
   url: http://khano-store.test/api/orders/KS-20261202-5498
+  headers:
+    - name: Accept
+      value: application/json
   auth: inherit
 
 settings:

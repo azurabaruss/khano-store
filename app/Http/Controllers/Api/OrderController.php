@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SimulatePaymentJob;
 use App\Models\Order;
 use App\Services\DuitkuService;
 use Endroid\QrCode\Builder\Builder;
@@ -77,17 +78,25 @@ class OrderController extends Controller
         // Minta transaksi QRIS ke Duitku
         try {
             $res = $duitku->createQris($order);
-            Log::info('Duitku inquiry', $res); // catat respons Duitku (termasuk paymentUrl)
+            Log::info('Duitku inquiry', $res);
 
             $order->update([
                 'payment_reference' => $res['reference'] ?? null,
                 'qr_string'         => $res['qrString'] ?? null,
             ]);
         } catch (\Throwable $e) {
-            report($e); // dicatat ke storage/logs/laravel.log
+            report($e);
             $order->update(['status' => 'failed']);
 
             return response()->json(['message' => 'Gagal membuat pembayaran, coba lagi.'], 502);
+        }
+
+        // Mode demo: "pembeli virtual" membayar otomatis setelah beberapa detik
+        if (app()->environment('local')
+            && config('services.duitku.sandbox')
+            && config('services.duitku.demo_auto_pay')) {
+            SimulatePaymentJob::dispatch($order)
+                ->delay(now()->addSeconds(config('services.duitku.demo_auto_pay_delay')));
         }
 
         return response()->json([
@@ -104,7 +113,6 @@ class OrderController extends Controller
     {
         $order = Order::where('invoice', $invoice)->firstOrFail();
 
-        // Tandai kedaluwarsa kalau sudah lewat batas waktu dan belum dibayar
         if ($order->status === 'pending' && $order->expires_at->isPast()) {
             $order->update(['status' => 'expired']);
         }
